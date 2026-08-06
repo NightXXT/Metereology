@@ -234,6 +234,13 @@
     padding: 0.4rem 0.8rem;
     border-radius: 999px;
     margin-bottom: 1.4rem;
+    transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+  }
+
+  .alert-badge.sun {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: #fde68a;
   }
 
   .alert-badge svg {
@@ -374,16 +381,17 @@
 
   .timeline-track {
     position: relative;
-    padding-top: 1.7rem;
+    padding-top: 2.5rem;
     margin-bottom: 1.3rem;
   }
 
   .track-bg {
     position: relative;
-    height: 8px;
+    height: 18px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
   }
 
   .segment {
@@ -391,6 +399,14 @@
     top: 0;
     bottom: 0;
     border-radius: 999px;
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: growSegment 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0.5s;
+  }
+
+  @keyframes growSegment {
+    to { transform: scaleX(1); }
   }
 
   .segment-sun {
@@ -404,22 +420,39 @@
   .now-marker {
     position: absolute;
     top: 0;
+    left: 0%;
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: left 1s ease;
+    height: calc(2.5rem + 9px);
+    opacity: 0;
+    transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: markerIn 0.5s ease forwards;
+    animation-delay: 0.9s;
     z-index: 2;
+    pointer-events: none;
+  }
+
+  @keyframes markerIn {
+    to { opacity: 1; }
+  }
+
+  .now-connector {
+    flex: 1;
+    width: 1.5px;
+    min-height: 6px;
+    margin: 3px 0;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.6));
   }
 
   .now-dot {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 0 12px rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 0 14px rgba(255, 255, 255, 0.6);
     animation: nowPulse 1.8s ease-in-out infinite;
-    margin-bottom: 4px;
   }
 
   @keyframes nowPulse {
@@ -576,15 +609,15 @@
     </header>
 
     <div class="card card-main reveal" style="animation-delay: 0.1s;">
-      <div class="alert-badge">
+      <div class="alert-badge" id="alertBadge">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
           <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        Risco de Ciclone / Tempestade
+        <span>Risco de Ciclone / Tempestade</span>
       </div>
 
-      <div class="weather-icon">
+      <div class="weather-icon" id="weatherIcon">
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="cloudGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
@@ -600,8 +633,8 @@
         </svg>
       </div>
 
-      <div class="temp">22°C</div>
-      <div class="condition">Sensação de <strong>19°C</strong> · Rajadas de vento fortes</div>
+      <div class="temp" id="tempValue">22°C</div>
+      <div class="condition" id="conditionText">Sensação de <strong>19°C</strong> · Rajadas de vento fortes</div>
 
       <div class="stat-row">
         <div class="stat-pill">
@@ -639,9 +672,10 @@
       </div>
 
       <div class="timeline-track">
-        <div class="now-marker" id="nowMarker" style="left: 50%;">
+        <div class="now-marker" id="nowMarker" style="left: 0%;">
+          <span class="now-label" id="nowLabel">Agora</span>
+          <span class="now-connector"></span>
           <span class="now-dot"></span>
-          <span class="now-label">Agora</span>
         </div>
         <div class="track-bg">
           <div class="segment segment-sun" style="left: 20%; width: 33.3%;"></div>
@@ -743,17 +777,81 @@
         const now = new Date();
         const h = now.getHours();
         const m = now.getMinutes();
+        const hourDecimal = h + m / 60;
 
         clockEl.textContent =
           String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
 
-        let pct = ((h + m / 60) - scaleStart) / (scaleEnd - scaleStart) * 100;
+        let pct = (hourDecimal - scaleStart) / (scaleEnd - scaleStart) * 100;
         pct = Math.max(2, Math.min(98, pct));
         markerEl.style.left = pct + '%';
+
+        updateCondition(hourDecimal);
       }
 
-      updateClock();
-      setInterval(updateClock, 30000);
+      // Troca o card principal e o rótulo "Agora" de acordo com a hora real:
+      // 09:00–14:00 = janela de sol · 15:00 em diante = chuva forte.
+      function updateCondition(hourDecimal) {
+        const badge = document.getElementById('alertBadge');
+        const icon = document.getElementById('weatherIcon');
+        const temp = document.getElementById('tempValue');
+        const condition = document.getElementById('conditionText');
+        const nowLabel = document.getElementById('nowLabel');
+
+        const isSun = hourDecimal >= 9 && hourDecimal < 14;
+        const isRain = hourDecimal >= 15 && hourDecimal < 21;
+
+        if (isSun) {
+          badge.classList.add('sun');
+          badge.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/>' +
+            '<path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+            '</svg><span>Sol Firme</span>';
+
+          icon.innerHTML =
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="50" cy="50" r="22" fill="#fbbf24"/>' +
+            '<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round">' +
+            '<path d="M50 10v12M50 78v12M90 50H78M22 50H10M76.5 23.5l-8.5 8.5M31.5 68.5l-8.5 8.5M76.5 76.5l-8.5-8.5M31.5 31.5l-8.5-8.5"/>' +
+            '</g></svg>';
+
+          temp.textContent = '27°C';
+          condition.innerHTML = 'Sensação de <strong>26°C</strong> · Céu limpo, vento fraco';
+          nowLabel.textContent = 'Agora · Sol';
+        } else if (isRain) {
+          badge.classList.remove('sun');
+          badge.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+            '</svg><span>Risco de Ciclone / Tempestade</span>';
+
+          icon.innerHTML =
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><linearGradient id="cloudGrad2" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+            '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>' +
+            '</linearGradient></defs>' +
+            '<path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z" ' +
+            'fill="url(#cloudGrad2)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+            '<path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#facc15" stroke="#fbbf24" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '</svg>';
+
+          temp.textContent = '22°C';
+          condition.innerHTML = 'Sensação de <strong>19°C</strong> · Rajadas de vento fortes';
+          nowLabel.textContent = 'Agora · Chuva';
+        } else {
+          badge.classList.remove('sun');
+          nowLabel.textContent = 'Agora';
+        }
+      }
+
+      // Primeira atualização com um pequeno atraso, para o marcador
+      // "Agora" deslizar até a posição certa como uma animação de abertura.
+      setTimeout(function () {
+        updateClock();
+        setInterval(updateClock, 30000);
+      }, 1000);
     })();
 
     // Usa a Geolocalização nativa do navegador (sem API externa de clima).
