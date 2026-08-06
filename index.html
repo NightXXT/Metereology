@@ -25,10 +25,16 @@
     color: #f1f5f9;
     display: flex;
     justify-content: center;
-    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81, #0f172a);
+    --g1: #0f172a; --g2: #1e1b4b; --g3: #1e293b; --g4: #312e81; --g5: #0f172a;
+    background: linear-gradient(-45deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g5));
     background-size: 400% 400%;
     animation: stormFlow 16s ease infinite;
     position: relative;
+    transition: background 1.2s ease;
+  }
+
+  body.sunny {
+    --g1: #0c4a6e; --g2: #075985; --g3: #164e63; --g4: #0e7490; --g5: #0c4a6e;
   }
 
   @keyframes stormFlow {
@@ -48,6 +54,7 @@
     opacity: 0.25;
     z-index: 0;
     pointer-events: none;
+    transition: background 1.2s ease;
   }
 
   body::before {
@@ -62,6 +69,14 @@
     bottom: -15%;
     right: -20%;
     animation: driftTwo 15s ease-in-out infinite alternate;
+  }
+
+  body.sunny::before {
+    background: #f59e0b;
+  }
+
+  body.sunny::after {
+    background: #0ea5e9;
   }
 
   @keyframes driftOne {
@@ -84,6 +99,11 @@
     animation: flash 9s ease-in-out infinite;
   }
 
+  body.sunny .lightning-flash {
+    animation: none;
+    opacity: 0;
+  }
+
   @keyframes flash {
     0%, 92%, 100% { opacity: 0; }
     93%  { opacity: 0.6; }
@@ -100,6 +120,11 @@
     pointer-events: none;
     overflow: hidden;
     opacity: 0.35;
+    transition: opacity 1s ease;
+  }
+
+  body.sunny .rain {
+    opacity: 0;
   }
 
   .rain span {
@@ -851,6 +876,10 @@
       // Troca o card principal e o rótulo "Agora" de acordo com a hora real:
       // 09:00–14:00 = janela de sol · 15:00 em diante = chuva forte.
       function updateCondition(hourDecimal) {
+        // Se já temos dado real da meteorologia, essa simulação por horário
+        // não deve mais sobrescrever o fundo/ícone/badge.
+        if (window.realWeatherActive) return;
+
         const badge = document.getElementById('alertBadge');
         const icon = document.getElementById('weatherIcon');
         const temp = document.getElementById('tempValue');
@@ -859,6 +888,8 @@
 
         const isSun = hourDecimal >= 9 && hourDecimal < 14;
         const isRain = hourDecimal >= 15 && hourDecimal < 21;
+
+        document.body.classList.toggle('sunny', isSun);
 
         if (isSun) {
           badge.classList.add('sun');
@@ -1000,6 +1031,11 @@
             const badge = document.getElementById('alertBadge');
             const nowLabel = document.getElementById('nowLabel');
             const icon = document.getElementById('weatherIcon');
+
+            // A partir daqui, o dado real manda no fundo/ícone/badge —
+            // a simulação por horário para de interferir.
+            window.realWeatherActive = true;
+            document.body.classList.toggle('sunny', !isRainingNow);
 
             if (isRainingNow) {
               badge.classList.remove('sun');
