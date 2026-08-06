@@ -335,6 +335,19 @@
     color: rgba(241, 245, 249, 0.45);
   }
 
+  .live-source {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    color: rgba(241, 245, 249, 0.35);
+    min-height: 1em;
+  }
+
+  .live-source.on {
+    color: #86efac;
+  }
+
   .card-forecast {
     margin-top: 1.2rem;
     padding: 1.4rem 1.3rem;
@@ -641,14 +654,14 @@
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2s6 7.5 6 12a6 6 0 01-12 0c0-4.5 6-12 6-12z" stroke="#93c5fd" stroke-width="1.8" stroke-linejoin="round"/>
           </svg>
-          <div class="stat-value">88%</div>
+          <div class="stat-value" id="humidityValue">88%</div>
           <div class="stat-label">Umidade</div>
         </div>
         <div class="stat-pill">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 8h11a3 3 0 100-6M3 16h15a3 3 0 110 6M3 12h8" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <div class="stat-value">42km/h</div>
+          <div class="stat-value" id="windValue">42km/h</div>
           <div class="stat-label">Vento</div>
         </div>
         <div class="stat-pill">
@@ -656,10 +669,11 @@
             <path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
             <path d="M12 18l0 3" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <div class="stat-value">95%</div>
+          <div class="stat-value" id="rainValue">95%</div>
           <div class="stat-label">Chuva</div>
         </div>
       </div>
+      <div class="live-source" id="liveSource"></div>
     </div>
 
     <div class="card card-forecast reveal" style="animation-delay: 0.2s;">
@@ -884,6 +898,8 @@
           // Guarda as coordenadas em window.appLocation para qualquer lógica
           // futura do app usar (sem precisar chamar nenhuma API externa).
           window.appLocation = { lat: lat, lon: lon };
+
+          fetchRealWeather(lat, lon);
         },
         function (error) {
           if (error.code === error.PERMISSION_DENIED) {
@@ -898,6 +914,70 @@
           maximumAge: 60000
         }
       );
+
+      // Busca a temperatura e condição REAIS de agora, usando as coordenadas
+      // do GPS. A Open-Meteo é gratuita, não exige chave e responde direto
+      // pro navegador — continua tudo em um site estático, sem servidor.
+      function fetchRealWeather(lat, lon) {
+        const url =
+          'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
+          '&longitude=' + lon +
+          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,weather_code' +
+          '&timezone=auto';
+
+        fetch(url)
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            const c = data.current;
+            if (!c) return;
+
+            const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+            const isRainingNow = rainCodes.indexOf(c.weather_code) !== -1;
+            const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
+
+            document.getElementById('tempValue').textContent =
+              Math.round(c.temperature_2m) + '°C';
+
+            document.getElementById('conditionText').innerHTML =
+              'Sensação de <strong>' + Math.round(c.apparent_temperature) + '°C</strong> · ' +
+              (isRainingNow ? 'Chuva no momento' : 'Sem chuva no momento');
+
+            document.getElementById('humidityValue').textContent =
+              Math.round(c.relative_humidity_2m) + '%';
+
+            document.getElementById('windValue').textContent =
+              Math.round(c.wind_speed_10m) + 'km/h';
+
+            document.getElementById('rainValue').textContent =
+              Math.round(rainChance) + '%';
+
+            const badge = document.getElementById('alertBadge');
+            const nowLabel = document.getElementById('nowLabel');
+
+            if (isRainingNow) {
+              badge.classList.remove('sun');
+              if (nowLabel) nowLabel.textContent = 'Agora · Chuva';
+            } else {
+              badge.classList.add('sun');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/>' +
+                '<path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                '</svg><span>Sem risco no momento</span>';
+              if (nowLabel) nowLabel.textContent = 'Agora · Sol';
+            }
+
+            const sourceEl = document.getElementById('liveSource');
+            if (sourceEl) {
+              sourceEl.classList.add('on');
+              sourceEl.textContent = 'Temperatura real · atualizado agora';
+            }
+          })
+          .catch(function () {
+            const sourceEl = document.getElementById('liveSource');
+            if (sourceEl) sourceEl.textContent = 'Não foi possível buscar dados reais agora';
+          });
+      }
     })();
   </script>
 
