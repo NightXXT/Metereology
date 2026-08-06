@@ -348,6 +348,43 @@
     color: #86efac;
   }
 
+  .air-quality {
+    display: none;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .aqi-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .air-quality-text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .aqi-value {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #f1f5f9;
+  }
+
+  .aqi-label {
+    font-size: 0.75rem;
+    color: rgba(241, 245, 249, 0.6);
+  }
+
   .card-forecast {
     margin-top: 1.2rem;
     padding: 1.4rem 1.3rem;
@@ -674,6 +711,14 @@
         </div>
       </div>
       <div class="live-source" id="liveSource"></div>
+
+      <div class="air-quality" id="airQuality">
+        <span class="aqi-dot" id="aqiDot"></span>
+        <div class="air-quality-text">
+          <span class="aqi-value" id="aqiValue">--</span>
+          <span class="aqi-label" id="aqiLabel">Qualidade do ar</span>
+        </div>
+      </div>
     </div>
 
     <div class="card card-forecast reveal" style="animation-delay: 0.2s;">
@@ -900,6 +945,7 @@
           window.appLocation = { lat: lat, lon: lon };
 
           fetchRealWeather(lat, lon);
+          fetchAirQuality(lat, lon);
         },
         function (error) {
           if (error.code === error.PERMISSION_DENIED) {
@@ -953,9 +999,26 @@
 
             const badge = document.getElementById('alertBadge');
             const nowLabel = document.getElementById('nowLabel');
+            const icon = document.getElementById('weatherIcon');
 
             if (isRainingNow) {
               badge.classList.remove('sun');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+                '<path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                '</svg><span>Risco de Ciclone / Tempestade</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="cloudGradR" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>' +
+                '</linearGradient></defs>' +
+                '<path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z" ' +
+                'fill="url(#cloudGradR)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+                '<path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#facc15" stroke="#fbbf24" stroke-width="1.2" stroke-linejoin="round"/>' +
+                '</svg>';
+
               if (nowLabel) nowLabel.textContent = 'Agora · Chuva';
             } else {
               badge.classList.add('sun');
@@ -964,6 +1027,14 @@
                 '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/>' +
                 '<path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
                 '</svg><span>Sem risco no momento</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<circle cx="50" cy="50" r="22" fill="#fbbf24"/>' +
+                '<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round">' +
+                '<path d="M50 10v12M50 78v12M90 50H78M22 50H10M76.5 23.5l-8.5 8.5M31.5 68.5l-8.5 8.5M76.5 76.5l-8.5-8.5M31.5 31.5l-8.5-8.5"/>' +
+                '</g></svg>';
+
               if (nowLabel) nowLabel.textContent = 'Agora · Sol';
             }
 
@@ -977,6 +1048,39 @@
             const sourceEl = document.getElementById('liveSource');
             if (sourceEl) sourceEl.textContent = 'Não foi possível buscar dados reais agora';
           });
+      }
+
+      // Qualidade do ar (AQI), mesmas coordenadas do GPS, também sem chave.
+      function fetchAirQuality(lat, lon) {
+        const url =
+          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat +
+          '&longitude=' + lon + '&current=us_aqi&timezone=auto';
+
+        fetch(url)
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            const aqi = data.current && data.current.us_aqi;
+            if (aqi == null) return;
+
+            let label, color;
+            if (aqi <= 50)       { label = 'Boa';               color = '#4ade80'; }
+            else if (aqi <= 100) { label = 'Moderada';           color = '#fbbf24'; }
+            else if (aqi <= 150) { label = 'Ruim p/ sensíveis';  color = '#fb923c'; }
+            else if (aqi <= 200) { label = 'Ruim';               color = '#f87171'; }
+            else if (aqi <= 300) { label = 'Muito ruim';         color = '#c084fc'; }
+            else                 { label = 'Perigosa';           color = '#f472b6'; }
+
+            const box = document.getElementById('airQuality');
+            const valueEl = document.getElementById('aqiValue');
+            const labelEl = document.getElementById('aqiLabel');
+            const dotEl = document.getElementById('aqiDot');
+
+            valueEl.textContent = Math.round(aqi);
+            labelEl.textContent = 'Qualidade do ar: ' + label;
+            dotEl.style.background = color;
+            box.style.display = 'flex';
+          })
+          .catch(function () { /* silencioso: card de AQI só some se não vier */ });
       }
     })();
   </script>
