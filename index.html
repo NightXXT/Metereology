@@ -339,36 +339,187 @@
     text-transform: uppercase;
     color: rgba(241, 245, 249, 0.5);
     font-weight: 700;
-    margin-bottom: 1rem;
   }
 
-  .timeline-item {
+  .forecast-header {
     display: flex;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.85rem 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    transition: transform 0.2s ease;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
   }
 
-  .timeline-item:active {
-    transform: scale(0.98);
+  .live-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #bfdbfe;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
   }
 
-  .timeline-item:first-of-type {
-    border-top: none;
+  .live-clock .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 1.6s ease-in-out infinite;
   }
 
-  .timeline-text .time {
-    font-size: 0.9rem;
+  /* ---- Barra da linha do tempo ---- */
+
+  .timeline-track {
+    position: relative;
+    padding-top: 1.7rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .track-bg {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .segment {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+  }
+
+  .segment-sun {
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  }
+
+  .segment-rain {
+    background: linear-gradient(90deg, #3b82f6, #6366f1);
+  }
+
+  .now-marker {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: left 1s ease;
+    z-index: 2;
+  }
+
+  .now-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 0 12px rgba(255, 255, 255, 0.55);
+    animation: nowPulse 1.8s ease-in-out infinite;
+    margin-bottom: 4px;
+  }
+
+  @keyframes nowPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+  }
+
+  .now-label {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #0f172a;
+    background: #ffffff;
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .track-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.55rem;
+    font-size: 0.65rem;
+    color: rgba(241, 245, 249, 0.4);
+    letter-spacing: 0.5px;
+  }
+
+  /* ---- Faixa de horários ---- */
+
+  .hour-scroll {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    margin-bottom: 1.3rem;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hour-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hour-pill {
+    flex: 0 0 auto;
+    width: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.7rem 0.3rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    scroll-snap-align: start;
+  }
+
+  .hour-pill .hour-time {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: rgba(241, 245, 249, 0.55);
+  }
+
+  .hour-pill svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hour-pill .hour-temp {
+    font-size: 0.76rem;
     font-weight: 700;
     color: #f1f5f9;
-    margin-bottom: 0.15rem;
   }
 
-  .timeline-text .desc {
-    font-size: 0.8rem;
-    color: rgba(241, 245, 249, 0.55);
+  /* ---- Dica final ---- */
+
+  .forecast-tip {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .forecast-tip svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .forecast-tip p {
+    font-size: 0.83rem;
+    line-height: 1.5;
+    color: rgba(241, 245, 249, 0.75);
+  }
+
+  .forecast-tip strong {
+    color: #fca5a5;
   }
 
   footer {
@@ -479,20 +630,83 @@
     </div>
 
     <div class="card card-forecast reveal" style="animation-delay: 0.2s;">
-      <h2>Previsão de hoje</h2>
-
-      <div class="timeline-item">
-        <div class="timeline-text">
-          <div class="time">09:00 – 14:00</div>
-          <div class="desc">Janela de Sol</div>
+      <div class="forecast-header">
+        <h2>Linha do tempo de hoje</h2>
+        <div class="live-clock">
+          <span class="live-dot"></span>
+          <span id="liveClock">--:--</span>
         </div>
       </div>
 
-      <div class="timeline-item">
-        <div class="timeline-text">
-          <div class="time">15:00 em diante</div>
-          <div class="desc">95% de Chuva Forte</div>
+      <div class="timeline-track">
+        <div class="now-marker" id="nowMarker" style="left: 50%;">
+          <span class="now-dot"></span>
+          <span class="now-label">Agora</span>
         </div>
+        <div class="track-bg">
+          <div class="segment segment-sun" style="left: 20%; width: 33.3%;"></div>
+          <div class="segment segment-rain" style="left: 60%; width: 40%;"></div>
+        </div>
+        <div class="track-labels">
+          <span>06h</span>
+          <span>21h</span>
+        </div>
+      </div>
+
+      <div class="hour-scroll">
+        <div class="hour-pill">
+          <div class="hour-time">09h</div>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="hour-temp">23°</div>
+        </div>
+        <div class="hour-pill">
+          <div class="hour-time">11h</div>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="hour-temp">25°</div>
+        </div>
+        <div class="hour-pill">
+          <div class="hour-time">13h</div>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="hour-temp">24°</div>
+        </div>
+        <div class="hour-pill">
+          <div class="hour-time">15h</div>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+          </svg>
+          <div class="hour-temp">21°</div>
+        </div>
+        <div class="hour-pill">
+          <div class="hour-time">18h</div>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+          </svg>
+          <div class="hour-temp">19°</div>
+        </div>
+        <div class="hour-pill">
+          <div class="hour-time">21h</div>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+          </svg>
+          <div class="hour-temp">18°</div>
+        </div>
+      </div>
+
+      <div class="forecast-tip">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#fca5a5" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 9v4M12 17h.01" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <p><strong>Fique atento:</strong> sol até às 14h, depois chuva forte a partir das 15h — 95% de chance.</p>
       </div>
     </div>
 
@@ -515,6 +729,31 @@
         drop.style.height = (3 + Math.random() * 4) + 'vh';
         layer.appendChild(drop);
       }
+    })();
+
+    // Relógio ao vivo + marcador "Agora" na linha do tempo,
+    // atualiza sozinho com a hora real do celular (sem precisar de API).
+    (function () {
+      const clockEl = document.getElementById('liveClock');
+      const markerEl = document.getElementById('nowMarker');
+      const scaleStart = 6;  // início da linha do tempo (06h)
+      const scaleEnd = 21;   // fim da linha do tempo (21h)
+
+      function updateClock() {
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+
+        clockEl.textContent =
+          String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+
+        let pct = ((h + m / 60) - scaleStart) / (scaleEnd - scaleStart) * 100;
+        pct = Math.max(2, Math.min(98, pct));
+        markerEl.style.left = pct + '%';
+      }
+
+      updateClock();
+      setInterval(updateClock, 30000);
     })();
 
     // Usa a Geolocalização nativa do navegador (sem API externa de clima).
