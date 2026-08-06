@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>nightX Clima</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81, #0f172a);
+    background-size: 400% 400%;
+    animation: stormFlow 16s ease infinite;
+    position: relative;
+  }
+
+  @keyframes stormFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    width: 65vh;
+    height: 65vh;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.25;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    background: #4338ca;
+    top: -15%;
+    left: -25%;
+    animation: driftOne 13s ease-in-out infinite alternate;
+  }
+
+  body::after {
+    background: #334155;
+    bottom: -15%;
+    right: -20%;
+    animation: driftTwo 15s ease-in-out infinite alternate;
+  }
+
+  @keyframes driftOne {
+    from { transform: translate(0, 0); }
+    to   { transform: translate(7vh, 9vh); }
+  }
+
+  @keyframes driftTwo {
+    from { transform: translate(0, 0); }
+    to   { transform: translate(-7vh, -9vh); }
+  }
+
+  .lightning-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(180, 190, 255, 0.5);
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+    animation: flash 9s ease-in-out infinite;
+  }
+
+  @keyframes flash {
+    0%, 92%, 100% { opacity: 0; }
+    93%  { opacity: 0.6; }
+    93.5% { opacity: 0; }
+    94% { opacity: 0.35; }
+    94.5% { opacity: 0; }
+  }
+
+  /* Chuva sutil no fundo — puro CSS, leve para 4G/5G */
+  .rain {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.35;
+  }
+
+  .rain span {
+    position: absolute;
+    top: -10%;
+    width: 1px;
+    height: 5vh;
+    background: linear-gradient(to bottom, rgba(191, 219, 254, 0), rgba(191, 219, 254, 0.6));
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(115vh); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    padding: 6vh 5% 4vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .reveal {
+    opacity: 0;
+    animation: revealFade 0.6s ease forwards;
+  }
+
+  @keyframes revealFade {
+    to { opacity: 1; }
+  }
+
+  .reveal-up {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: revealUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes revealUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  header {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 1.8rem;
+  }
+
+  header .location-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(241, 245, 249, 0.5);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  header .location-tag svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  header .location-tag.locating {
+    color: rgba(147, 197, 253, 0.85);
+  }
+
+  header .location-tag .pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+  }
+
+  header .coords {
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    color: rgba(241, 245, 249, 0.4);
+    letter-spacing: 0.5px;
+  }
+
+  .card {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    position: relative;
+  }
+
+  .card-main {
+    padding: 1.8rem 1.6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 1.4rem;
+  }
+
+  .alert-badge svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .weather-icon {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 0.6rem;
+  }
+
+  .weather-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .bolt {
+    animation: strike 2.4s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  @keyframes strike {
+    0%, 100% { opacity: 1; }
+    47% { opacity: 1; }
+    50% { opacity: 0.2; }
+    53% { opacity: 1; }
+    75% { opacity: 1; }
+    78% { opacity: 0.3; }
+    81% { opacity: 1; }
+  }
+
+  .temp {
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(90deg, #ffffff, #c7d2fe);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.3rem;
+  }
+
+  .condition {
+    font-size: 0.95rem;
+    color: rgba(241, 245, 249, 0.7);
+    font-weight: 500;
+  }
+
+  .condition strong {
+    color: #f1f5f9;
+    font-weight: 700;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .stat-pill {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0.3rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .stat-pill svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .stat-pill .stat-value {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+
+  .stat-pill .stat-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(241, 245, 249, 0.45);
+  }
+
+  .card-forecast {
+    margin-top: 1.2rem;
+    padding: 1.4rem 1.3rem;
+  }
+
+  .card-forecast h2 {
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(241, 245, 249, 0.5);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.2s ease;
+  }
+
+  .timeline-item:active {
+    transform: scale(0.98);
+  }
+
+  .timeline-item:first-of-type {
+    border-top: none;
+  }
+
+  .timeline-text .time {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.15rem;
+  }
+
+  .timeline-text .desc {
+    font-size: 0.8rem;
+    color: rgba(241, 245, 249, 0.55);
+  }
+
+  footer {
+    margin-top: 2.6rem;
+    padding-top: 1.4rem;
+    padding-bottom: 1rem;
+    text-align: center;
+    position: relative;
+  }
+
+  footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(147, 197, 253, 0.5), transparent);
+  }
+
+  footer p {
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(241, 245, 249, 0.35);
+    font-weight: 600;
+  }
+
+  @media (max-height: 700px) {
+    .container { padding-top: 4vh; }
+    .card-forecast { margin-top: 1rem; }
+    footer { margin-top: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="lightning-flash"></div>
+  <div class="rain" id="rainLayer"></div>
+
+  <div class="container">
+
+    <header class="reveal-up" style="animation-delay: 0s;">
+      <div class="location-tag" id="locationTag">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span id="locationStatus">Localização atual</span>
+      </div>
+      <h1 id="cityName">Iguape/Cananéia - SP</h1>
+      <div class="coords" id="coordsText"></div>
+    </header>
+
+    <div class="card card-main reveal" style="animation-delay: 0.1s;">
+      <div class="alert-badge">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Risco de Ciclone / Tempestade
+      </div>
+
+      <div class="weather-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cloudGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+          </defs>
+          <path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z"
+                fill="url(#cloudGrad)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <g class="bolt">
+            <path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#facc15" stroke="#fbbf24" stroke-width="1.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="temp">22°C</div>
+      <div class="condition">Sensação de <strong>19°C</strong> · Rajadas de vento fortes</div>
+
+      <div class="stat-row">
+        <div class="stat-pill">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2s6 7.5 6 12a6 6 0 01-12 0c0-4.5 6-12 6-12z" stroke="#93c5fd" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <div class="stat-value">88%</div>
+          <div class="stat-label">Umidade</div>
+        </div>
+        <div class="stat-pill">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 8h11a3 3 0 100-6M3 16h15a3 3 0 110 6M3 12h8" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="stat-value">42km/h</div>
+          <div class="stat-label">Vento</div>
+        </div>
+        <div class="stat-pill">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 18l0 3" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="stat-value">95%</div>
+          <div class="stat-label">Chuva</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-forecast reveal" style="animation-delay: 0.2s;">
+      <h2>Previsão de hoje</h2>
+
+      <div class="timeline-item">
+        <div class="timeline-text">
+          <div class="time">09:00 – 14:00</div>
+          <div class="desc">Janela de Sol</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-text">
+          <div class="time">15:00 em diante</div>
+          <div class="desc">95% de Chuva Forte</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="reveal-up" style="animation-delay: 0.3s;">
+      <p>Feito pela nightX tecnologies</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // Gera algumas gotas de chuva no fundo (leve, só CSS + poucos elementos)
+    (function () {
+      const layer = document.getElementById('rainLayer');
+      const total = 26;
+      for (let i = 0; i < total; i++) {
+        const drop = document.createElement('span');
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.animationDuration = (0.6 + Math.random() * 0.6) + 's';
+        drop.style.animationDelay = Math.random() * 3 + 's';
+        drop.style.height = (3 + Math.random() * 4) + 'vh';
+        layer.appendChild(drop);
+      }
+    })();
+
+    // Usa a Geolocalização nativa do navegador (sem API externa de clima).
+    // Assim o app já sabe onde o usuário está, direto pelo GPS/rede do celular.
+    (function () {
+      const statusEl = document.getElementById('locationStatus');
+      const tagEl = document.getElementById('locationTag');
+      const coordsEl = document.getElementById('coordsText');
+      const cityEl = document.getElementById('cityName');
+
+      if (!('geolocation' in navigator)) {
+        statusEl.textContent = 'Geolocalização não suportada';
+        return;
+      }
+
+      statusEl.textContent = 'Localizando...';
+
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          tagEl.classList.add('locating');
+          tagEl.innerHTML =
+            '<span class="pulse"></span><span id="locationStatus">GPS ativo</span>';
+
+          coordsEl.textContent =
+            'Lat ' + lat.toFixed(4) + ' · Lon ' + lon.toFixed(4);
+
+          // Guarda as coordenadas em window.appLocation para qualquer lógica
+          // futura do app usar (sem precisar chamar nenhuma API externa).
+          window.appLocation = { lat: lat, lon: lon };
+        },
+        function (error) {
+          if (error.code === error.PERMISSION_DENIED) {
+            statusEl.textContent = 'Permissão negada · usando local padrão';
+          } else {
+            statusEl.textContent = 'Não foi possível obter GPS';
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 8000,
+          maximumAge: 60000
+        }
+      );
+    })();
+  </script>
+
+</body>
+</html>
