@@ -661,6 +661,65 @@
     height: 20px;
   }
 
+  /* Sol piscando (brilho) e gota pingando de verdade — ícones simples,
+     sem blur nem transform em elemento com backdrop-filter, seguro no celular. */
+  .mini-icon {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mini-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mini-icon.sun svg {
+    animation: sunTwinkle 2.4s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    transform-origin: 50% 50%;
+  }
+
+  @keyframes sunTwinkle {
+    0%, 100% { opacity: 1; filter: none; }
+    50% { opacity: 0.5; filter: brightness(1.6); }
+  }
+
+  .mini-icon.rain svg {
+    animation: dropSquash 1.4s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    transform-origin: 50% 15%;
+  }
+
+  @keyframes dropSquash {
+    0%, 70%, 100% { transform: scaleY(1); }
+    82% { transform: scaleY(0.85); }
+  }
+
+  .mini-icon .drip {
+    position: absolute;
+    left: 50%;
+    top: 62%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #60a5fa;
+    opacity: 0;
+    animation: dripFall 1.4s ease-in infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes dripFall {
+    0%   { transform: translate(-50%, 0); opacity: 0; }
+    12%  { opacity: 1; }
+    75%  { transform: translate(-50%, 13px); opacity: 0.7; }
+    100% { transform: translate(-50%, 15px); opacity: 0; }
+  }
+
   .hour-pill .hour-temp {
     font-size: 0.76rem;
     font-weight: 700;
@@ -967,47 +1026,62 @@
       <div class="hour-scroll">
         <div class="hour-pill">
           <div class="hour-time">09h</div>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
-            <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <div class="mini-icon sun" style="--delay: 0s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div class="hour-temp">23°</div>
         </div>
         <div class="hour-pill">
           <div class="hour-time">11h</div>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
-            <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <div class="mini-icon sun" style="--delay: -0.8s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div class="hour-temp">25°</div>
         </div>
         <div class="hour-pill">
           <div class="hour-time">13h</div>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
-            <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <div class="mini-icon sun" style="--delay: -1.6s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div class="hour-temp">24°</div>
         </div>
         <div class="hour-pill">
           <div class="hour-time">15h</div>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-          </svg>
+          <div class="mini-icon rain" style="--delay: 0s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+            </svg>
+            <span class="drip"></span>
+          </div>
           <div class="hour-temp">21°</div>
         </div>
         <div class="hour-pill">
           <div class="hour-time">18h</div>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-          </svg>
+          <div class="mini-icon rain" style="--delay: -0.5s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+            </svg>
+            <span class="drip"></span>
+          </div>
           <div class="hour-temp">19°</div>
         </div>
         <div class="hour-pill">
           <div class="hour-time">21h</div>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-          </svg>
+          <div class="mini-icon rain" style="--delay: -0.9s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+            </svg>
+            <span class="drip"></span>
+          </div>
           <div class="hour-temp">18°</div>
         </div>
       </div>
@@ -1364,15 +1438,17 @@
         const weekdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 
         const sunSvg =
+          '<div class="mini-icon sun">' +
           '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
           '<circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>' +
           '<path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>' +
-          '</svg>';
+          '</svg></div>';
 
         const rainSvg =
+          '<div class="mini-icon rain">' +
           '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
           '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>' +
-          '</svg>';
+          '</svg><span class="drip"></span></div>';
 
         fetch(url)
           .then(function (res) { return res.json(); })
