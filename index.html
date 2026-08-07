@@ -166,6 +166,55 @@
     }
   }
 
+  /* Versão "PC" — vira um painel lado a lado, tipo híbrido:
+     cabeçalho em cima, card principal à esquerda, linha do tempo
+     e previsão de 15 dias empilhadas à direita. O mobile continua
+     igual; as animações (marcador, faixas, ícones) são as mesmas. */
+  @media (min-width: 1000px) {
+    .container {
+      max-width: 1000px;
+      padding-top: 4vh;
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      grid-template-areas:
+        "header   header"
+        "main     forecast"
+        "main     day15";
+      column-gap: 1.6rem;
+      row-gap: 0;
+      align-items: start;
+    }
+
+    header {
+      grid-area: header;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+
+    header .location-tag {
+      justify-content: flex-start;
+    }
+
+    .card-main {
+      grid-area: main;
+    }
+
+    .card-forecast {
+      grid-area: forecast;
+      margin-top: 0;
+    }
+
+    .card-15day {
+      grid-area: day15;
+      margin-top: 1.6rem;
+    }
+
+    footer {
+      grid-column: 1 / -1;
+      margin-top: 2.2rem;
+    }
+  }
+
   .reveal {
     opacity: 0;
     animation: revealFade 0.6s ease forwards;
