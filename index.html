@@ -406,9 +406,69 @@
     border: 1px solid rgba(255, 255, 255, 0.07);
   }
 
-  .stat-pill svg {
+  .stat-icon {
+    position: relative;
     width: 16px;
     height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Gota de umidade pingando */
+  .stat-icon.humid svg {
+    animation: dropSquash 1.6s ease-in-out infinite;
+    transform-origin: 50% 15%;
+  }
+
+  .stat-icon.humid .drip {
+    position: absolute;
+    left: 50%;
+    top: 60%;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #93c5fd;
+    opacity: 0;
+    animation: dripFall 1.6s ease-in infinite;
+  }
+
+  /* Vento — cada linha desliza como se estivesse soprando */
+  .stat-icon.wind svg path {
+    animation: windBlow 1.8s ease-in-out infinite;
+  }
+
+  .stat-icon.wind svg path:nth-child(1) { animation-delay: 0s; }
+  .stat-icon.wind svg path:nth-child(2) { animation-delay: 0.2s; }
+  .stat-icon.wind svg path:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes windBlow {
+    0%   { transform: translateX(0); opacity: 1; }
+    50%  { transform: translateX(2.5px); opacity: 0.55; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+
+  /* Nuvem de chuva pingando (mesmo estilo dos outros ícones de chuva) */
+  .stat-icon.rain-stat svg {
+    animation: dropSquash 1.4s ease-in-out infinite;
+    transform-origin: 50% 25%;
+  }
+
+  .stat-icon.rain-stat .drip {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #60a5fa;
+    opacity: 0;
+    animation: dripFall 1.4s ease-in infinite;
   }
 
   .stat-pill .stat-value {
@@ -439,7 +499,7 @@
 
   .air-quality {
     display: none;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.7rem;
     margin-top: 1rem;
     padding: 0.75rem 0.9rem;
@@ -452,12 +512,26 @@
     flex-shrink: 0;
     width: 10px;
     height: 10px;
+    margin-top: 0.3rem;
     border-radius: 50%;
     background: #94a3b8;
     box-shadow: 0 0 8px currentColor;
+    animation: aqiPulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes aqiPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
   }
 
   .air-quality-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-align: left;
+  }
+
+  .air-quality-top {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
@@ -472,6 +546,12 @@
   .aqi-label {
     font-size: 0.75rem;
     color: rgba(241, 245, 249, 0.6);
+  }
+
+  .aqi-desc {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: rgba(241, 245, 249, 0.45);
   }
 
   .card-forecast {
@@ -965,24 +1045,33 @@
 
       <div class="stat-row">
         <div class="stat-pill">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2s6 7.5 6 12a6 6 0 01-12 0c0-4.5 6-12 6-12z" stroke="#93c5fd" stroke-width="1.8" stroke-linejoin="round"/>
-          </svg>
+          <div class="stat-icon humid">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2s6 7.5 6 12a6 6 0 01-12 0c0-4.5 6-12 6-12z" stroke="#93c5fd" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="drip"></span>
+          </div>
           <div class="stat-value" id="humidityValue">88%</div>
           <div class="stat-label">Umidade</div>
         </div>
         <div class="stat-pill">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 8h11a3 3 0 100-6M3 16h15a3 3 0 110 6M3 12h8" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
+          <div class="stat-icon wind">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 8h11a3 3 0 100-6" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M3 16h15a3 3 0 110 6" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M3 12h8" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div class="stat-value" id="windValue">42km/h</div>
           <div class="stat-label">Vento</div>
         </div>
         <div class="stat-pill">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M12 18l0 3" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
+          <div class="stat-icon rain-stat">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="drip"></span>
+          </div>
           <div class="stat-value" id="rainValue">95%</div>
           <div class="stat-label">Chuva</div>
         </div>
@@ -992,8 +1081,11 @@
       <div class="air-quality" id="airQuality">
         <span class="aqi-dot" id="aqiDot"></span>
         <div class="air-quality-text">
-          <span class="aqi-value" id="aqiValue">--</span>
-          <span class="aqi-label" id="aqiLabel">Qualidade do ar</span>
+          <div class="air-quality-top">
+            <span class="aqi-value" id="aqiValue">--</span>
+            <span class="aqi-label" id="aqiLabel">Qualidade do ar</span>
+          </div>
+          <span class="aqi-desc" id="aqiDesc"></span>
         </div>
       </div>
     </div>
@@ -1091,7 +1183,7 @@
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#fca5a5" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M12 9v4M12 17h.01" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <p><strong>Fique atento:</strong> sol até às 14h, depois chuva forte a partir das 15h — 95% de chance.</p>
+        <p id="forecastTipText"><strong>Fique atento:</strong> sol até às 14h, depois chuva forte a partir das 15h — 95% de chance.</p>
       </div>
     </div>
 
@@ -1362,7 +1454,8 @@
           });
       }
 
-      // Qualidade do ar (AQI), mesmas coordenadas do GPS, também sem chave.
+      // Qualidade do ar — Níveis Oficiais do IQAr (indicador simplificado),
+      // mesmas coordenadas do GPS, sem chave de API.
       function fetchAirQuality(lat, lon) {
         const url =
           'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat +
@@ -1374,21 +1467,33 @@
             const aqi = data.current && data.current.us_aqi;
             if (aqi == null) return;
 
-            let label, color;
-            if (aqi <= 50)       { label = 'Boa';               color = '#4ade80'; }
-            else if (aqi <= 100) { label = 'Moderada';           color = '#fbbf24'; }
-            else if (aqi <= 150) { label = 'Ruim p/ sensíveis';  color = '#fb923c'; }
-            else if (aqi <= 200) { label = 'Ruim';               color = '#f87171'; }
-            else if (aqi <= 300) { label = 'Muito ruim';         color = '#c084fc'; }
-            else                 { label = 'Perigosa';           color = '#f472b6'; }
+            let n, label, desc, color;
+            if (aqi <= 40) {
+              n = 'N1'; label = 'Boa'; color = '#4ade80';
+              desc = 'Condições adequadas e seguras para a saúde.';
+            } else if (aqi <= 80) {
+              n = 'N2'; label = 'Moderada'; color = '#fbbf24';
+              desc = 'Aceitável, mas grupos sensíveis podem ter sintomas leves.';
+            } else if (aqi <= 120) {
+              n = 'N3'; label = 'Ruim'; color = '#fb923c';
+              desc = 'Efeitos negativos para grupos sensíveis e população em geral.';
+            } else if (aqi <= 200) {
+              n = 'N4'; label = 'Muito Ruim'; color = '#f87171';
+              desc = 'Agravamento de sintomas de saúde.';
+            } else {
+              n = 'N5'; label = 'Péssima'; color = '#f472b6';
+              desc = 'Condições críticas de emergência sanitária.';
+            }
 
             const box = document.getElementById('airQuality');
             const valueEl = document.getElementById('aqiValue');
             const labelEl = document.getElementById('aqiLabel');
+            const descEl = document.getElementById('aqiDesc');
             const dotEl = document.getElementById('aqiDot');
 
             valueEl.textContent = Math.round(aqi);
-            labelEl.textContent = 'Qualidade do ar: ' + label;
+            labelEl.textContent = n + ' · ' + label;
+            if (descEl) descEl.textContent = desc;
             dotEl.style.background = color;
             box.style.display = 'flex';
           })
@@ -1416,6 +1521,7 @@
 
             if (city) {
               cityEl.textContent = state ? (city + ' - ' + state) : city;
+              if (state) fetchCivilDefenseAlert(city, state);
             } else {
               cityEl.textContent = 'Sua localização';
             }
@@ -1424,6 +1530,40 @@
             const cityEl = document.getElementById('cityName');
             if (cityEl) cityEl.textContent = 'Sua localização';
           });
+      }
+
+      // Aviso oficial do INMET (mesma fonte que alimenta a Defesa Civil),
+      // pesquisado pela cidade detectada. É uma API não documentada
+      // oficialmente para uso externo — por isso tudo aqui é "melhor
+      // esforço": se falhar por qualquer motivo (CORS, fora do ar, sem
+      // aviso pra região), o texto padrão da dica continua no lugar,
+      // sem quebrar nada.
+      function fetchCivilDefenseAlert(city, state) {
+        const cityTag = city + ' - ' + state;
+
+        fetch('https://apiprevmet3.inmet.gov.br/avisos/ativos')
+          .then(function (res) { return res.json(); })
+          .then(function (list) {
+            if (!Array.isArray(list)) return;
+
+            const match = list.find(function (item) {
+              return JSON.stringify(item).indexOf(cityTag) !== -1;
+            });
+            if (!match) return;
+
+            const desc =
+              match.descricao || match.resumo || match.aviso ||
+              match.evento || match.titulo || '';
+            if (!desc) return;
+
+            const tipEl = document.getElementById('forecastTipText');
+            if (tipEl) {
+              tipEl.innerHTML =
+                '<strong>Aviso oficial (INMET / Defesa Civil):</strong> ' +
+                String(desc).substring(0, 220);
+            }
+          })
+          .catch(function () { /* mantém a dica padrão, sem quebrar nada */ });
       }
 
       // Previsão de 15 dias (Open-Meteo permite até 16 dias, sem chave).
