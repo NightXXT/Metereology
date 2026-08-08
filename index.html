@@ -913,6 +913,11 @@
     margin-top: 0.1rem;
   }
 
+  .forecast-tip-body {
+    flex: 1;
+    min-width: 0;
+  }
+
   .forecast-tip p {
     font-size: 0.83rem;
     line-height: 1.5;
@@ -921,6 +926,28 @@
 
   .forecast-tip strong {
     color: #fca5a5;
+  }
+
+  .forecast-tip.inmet strong {
+    color: #93c5fd;
+  }
+
+  .tip-source {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    font-size: 0.68rem;
+    color: rgba(147, 197, 253, 0.7);
+    letter-spacing: 0.3px;
+  }
+
+  .tip-source .tip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 1.6s ease-in-out infinite;
   }
 
   /* ---- Previsão de 15 dias ---- */
@@ -1280,7 +1307,10 @@
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#fca5a5" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M12 9v4M12 17h.01" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <p id="forecastTipText"><strong>Fique atento:</strong> sol até às 14h, depois chuva forte a partir das 15h — 95% de chance.</p>
+        <div class="forecast-tip-body">
+          <p id="forecastTipText"><strong>Fique atento:</strong> sol até às 14h, depois chuva forte a partir das 15h — 95% de chance.</p>
+          <div class="tip-source" id="tipSource"></div>
+        </div>
       </div>
     </div>
 
@@ -1431,10 +1461,26 @@
 
         if (cityOverride) {
           cityEl.textContent = stateOverride ? (cityOverride + ' - ' + stateOverride) : cityOverride;
-          if (stateOverride) fetchCivilDefenseAlert(cityOverride, stateOverride);
+          if (stateOverride) startCivilDefensePolling(cityOverride, stateOverride);
         } else {
           fetchCityName(lat, lon);
         }
+      }
+
+      // Guarda a cidade/estado atuais e fica checando o INMET de novo a
+      // cada poucos minutos — assim o aviso não fica parado, ele se
+      // mantém ao vivo enquanto a página estiver aberta.
+      let civilDefenseInterval = null;
+      function startCivilDefensePolling(city, state) {
+        window.currentCity = city;
+        window.currentState = state;
+
+        fetchCivilDefenseAlert(city, state);
+
+        if (civilDefenseInterval) clearInterval(civilDefenseInterval);
+        civilDefenseInterval = setInterval(function () {
+          fetchCivilDefenseAlert(window.currentCity, window.currentState);
+        }, 5 * 60 * 1000); // a cada 5 minutos
       }
 
       // Nome completo do estado (como a Open-Meteo devolve) -> sigla,
@@ -1715,7 +1761,7 @@
 
             if (city) {
               cityEl.textContent = state ? (city + ' - ' + state) : city;
-              if (state) fetchCivilDefenseAlert(city, state);
+              if (state) startCivilDefensePolling(city, state);
             } else {
               cityEl.textContent = 'Sua localização';
             }
@@ -1756,7 +1802,17 @@
               isRegional = true;
             }
 
-            if (!match) return;
+            if (!match) {
+              // Sem aviso ativo agora — mostra que checou, mas não some
+              // o texto padrão (não sobrescreve o "Fique atento").
+              const sourceElNone = document.getElementById('tipSource');
+              if (sourceElNone) {
+                sourceElNone.style.display = 'flex';
+                sourceElNone.innerHTML =
+                  '<span class="tip-dot"></span> INMET · sem aviso ativo agora · checado às ' + nowTime();
+              }
+              return;
+            }
 
             const desc =
               match.descricao || match.resumo || match.aviso ||
@@ -1767,14 +1823,28 @@
               ? 'Aviso oficial (INMET / Defesa Civil) para ' + state + ':'
               : 'Aviso oficial (INMET / Defesa Civil):';
 
+            const tipBox = document.querySelector('.forecast-tip');
             const tipEl = document.getElementById('forecastTipText');
+            const sourceEl = document.getElementById('tipSource');
+
+            if (tipBox) tipBox.classList.add('inmet');
             if (tipEl) {
               tipEl.innerHTML =
                 '<strong>' + lead + '</strong> ' +
                 String(desc).substring(0, 220);
             }
+            if (sourceEl) {
+              sourceEl.style.display = 'flex';
+              sourceEl.innerHTML =
+                '<span class="tip-dot"></span> Fonte: INMET · atualizado às ' + nowTime();
+            }
           })
           .catch(function () { /* mantém a dica padrão, sem quebrar nada */ });
+      }
+
+      function nowTime() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       }
 
       // Linha do tempo de hoje (pílulas de horário + faixas da barra) com
