@@ -193,15 +193,15 @@
      igual; as animações (marcador, faixas, ícones) são as mesmas. */
   @media (min-width: 1000px) {
     .container {
-      max-width: 1000px;
+      max-width: min(1280px, 90vw);
       padding-top: 4vh;
       display: grid;
-      grid-template-columns: minmax(300px, 420px) 1fr;
+      grid-template-columns: minmax(320px, 460px) 1fr;
       grid-template-areas:
         "header   header"
         "main     forecast"
         "main     day15";
-      column-gap: 1.6rem;
+      column-gap: 2rem;
       row-gap: 0;
       align-items: start;
     }
@@ -426,6 +426,24 @@
     color: #cbd5e1;
   }
 
+  .alert-badge.preview {
+    background: rgba(96, 165, 250, 0.16);
+    border-color: rgba(96, 165, 250, 0.4);
+    color: #93c5fd;
+  }
+
+  .back-to-now {
+    display: none;
+    margin: 0 auto 1.2rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+
   .alert-badge svg {
     width: 14px;
     height: 14px;
@@ -578,13 +596,47 @@
     color: rgba(241, 245, 249, 0.45);
   }
 
-  .live-source {
+  .live-source-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     margin-top: 0.9rem;
+  }
+
+  .live-source {
     text-align: center;
     font-size: 0.65rem;
     letter-spacing: 0.5px;
     color: rgba(241, 245, 249, 0.35);
     min-height: 1em;
+  }
+
+  .refresh-now-btn {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    color: rgba(241, 245, 249, 0.6);
+    padding: 0;
+  }
+
+  .refresh-now-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .refresh-now-btn.spinning svg {
+    animation: spin 0.7s linear;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
   }
 
   .live-source.on {
@@ -700,7 +752,7 @@
 
   .track-bg {
     position: relative;
-    height: 18px;
+    height: 8px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
@@ -738,7 +790,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: calc(2.5rem + 9px);
+    height: calc(2.5rem + 4px);
     opacity: 0;
     transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     animation: markerIn 0.5s ease forwards;
@@ -760,8 +812,8 @@
   }
 
   .now-dot {
-    width: 14px;
-    height: 14px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
     background: #ffffff;
     box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 0 14px rgba(255, 255, 255, 0.6);
@@ -1016,6 +1068,18 @@
     gap: 0.8rem;
     padding: 0.75rem 0.3rem;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    border-radius: 12px;
+    transition: background 0.2s ease;
+  }
+
+  .day-row:active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .day-row.selected {
+    background: rgba(96, 165, 250, 0.14);
+    border-top-color: transparent;
   }
 
   .day-row:first-child {
@@ -1343,7 +1407,15 @@
           <div class="stat-label">Chuva</div>
         </div>
       </div>
-      <div class="live-source" id="liveSource"></div>
+      <div class="live-source-row">
+        <div class="live-source" id="liveSource"></div>
+        <button type="button" class="refresh-now-btn" id="refreshNowBtn" title="Atualizar agora">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 3v4h-4M6 21v-4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
 
       <div class="air-quality" id="airQuality">
         <span class="aqi-dot" id="aqiDot"></span>
@@ -1356,6 +1428,8 @@
         </div>
       </div>
     </div>
+
+    <button type="button" class="back-to-now" id="backToNowBtn">← Voltar para agora</button>
 
     <div class="card card-forecast reveal" style="animation-delay: 0.2s;">
       <div class="forecast-header">
@@ -1692,6 +1766,12 @@
         if (civilDefenseInterval) clearInterval(civilDefenseInterval);
         civilDefenseInterval = setInterval(function () {
           fetchCivilDefenseAlert(window.currentCity, window.currentState);
+          // Também atualiza o clima real (e o alerta calculado) junto,
+          // pra tudo ficar de fato ao vivo, não só uma foto de quando
+          // a página abriu.
+          if (window.appLocation) {
+            fetchRealWeather(window.appLocation.lat, window.appLocation.lon);
+          }
         }, 5 * 60 * 1000); // a cada 5 minutos
       }
 
@@ -1780,8 +1860,8 @@
         },
         {
           enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 60000
+          timeout: 10000,
+          maximumAge: 0
         }
       );
 
@@ -1792,7 +1872,7 @@
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
-          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,weather_code' +
+          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,precipitation,cloud_cover,weather_code' +
           '&timezone=auto';
 
         fetch(url)
@@ -1803,9 +1883,24 @@
 
             const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
             const clearCodes = [0, 1];
-            const isRainingNow = rainCodes.indexOf(c.weather_code) !== -1;
-            const isClearNow = clearCodes.indexOf(c.weather_code) !== -1;
-            const isCloudyNow = !isRainingNow && !isClearNow; // 2,3,45,48 e outros
+
+            // Precisão maior: usa a chuva REAL (mm) e a cobertura de nuvens
+            // REAL (%) de agora, não só o código genérico da previsão —
+            // reflete melhor o que está acontecendo no local de verdade.
+            const cloudCover = c.cloud_cover != null ? c.cloud_cover : null;
+            const precipNow = c.precipitation != null ? c.precipitation : 0;
+
+            const isRainingNow = precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1;
+
+            let isClearNow, isCloudyNow;
+            if (!isRainingNow && cloudCover != null) {
+              isClearNow = cloudCover <= 25;
+              isCloudyNow = !isClearNow;
+            } else {
+              isClearNow = !isRainingNow && clearCodes.indexOf(c.weather_code) !== -1;
+              isCloudyNow = !isRainingNow && !isClearNow;
+            }
+
             const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
 
             document.getElementById('tempValue').textContent =
@@ -1813,7 +1908,8 @@
 
             let condText = 'Sem chuva no momento';
             if (isRainingNow) condText = 'Chuva no momento';
-            else if (isCloudyNow) condText = 'Tempo nublado';
+            else if (isCloudyNow) condText = cloudCover != null ? ('Nublado (' + Math.round(cloudCover) + '% de nuvens)') : 'Tempo nublado';
+            else if (cloudCover != null) condText = 'Céu limpo (' + Math.round(cloudCover) + '% de nuvens)';
 
             document.getElementById('conditionText').innerHTML =
               'Sensação de <strong>' + Math.round(c.apparent_temperature) + '°C</strong> · ' + condText;
@@ -1899,11 +1995,49 @@
               sourceEl.classList.add('on');
               sourceEl.textContent = 'Temperatura real · atualizado agora';
             }
+
+            // Alerta calculado a partir dos dados reais (Open-Meteo), pra
+            // a dica nunca ficar parada mesmo se o INMET não responder.
+            // Se um aviso oficial do INMET chegar depois, ele substitui
+            // este texto automaticamente.
+            if (!window.officialAlertActive) {
+              updateLocalAlertTip(c, rainChance);
+            }
           })
           .catch(function () {
             const sourceEl = document.getElementById('liveSource');
             if (sourceEl) sourceEl.textContent = 'Não foi possível buscar dados reais agora';
           });
+      }
+
+      function updateLocalAlertTip(c, rainChance) {
+        const tipEl = document.getElementById('forecastTipText');
+        const sourceEl = document.getElementById('tipSource');
+        if (!tipEl) return;
+
+        const severeCodes = [65, 67, 82, 95, 96, 99];
+        let text;
+
+        if (severeCodes.indexOf(c.weather_code) !== -1) {
+          text = '<strong>Alerta:</strong> chuva forte / tempestade no momento — evite áreas de risco e alagamentos.';
+        } else if (c.wind_speed_10m >= 40) {
+          text = '<strong>Alerta:</strong> ventos fortes agora (' + Math.round(c.wind_speed_10m) + 'km/h) — cuidado com objetos soltos e árvores.';
+        } else if (rainChance >= 70) {
+          text = '<strong>Fique atento:</strong> ' + Math.round(rainChance) + '% de chance de chuva forte nas próximas horas.';
+        } else if (c.temperature_2m >= 35) {
+          text = '<strong>Alerta:</strong> calor intenso (' + Math.round(c.temperature_2m) + '°C) — hidrate-se e evite exposição prolongada ao sol.';
+        } else if (c.temperature_2m <= 8) {
+          text = '<strong>Alerta:</strong> frio intenso (' + Math.round(c.temperature_2m) + '°C) — agasalhe-se bem.';
+        } else {
+          text = '<strong>Sem risco relevante</strong> no momento, com base nos dados atuais.';
+        }
+
+        tipEl.innerHTML = text;
+        if (sourceEl) {
+          sourceEl.style.display = 'flex';
+          sourceEl.innerHTML =
+            '<span class="tip-dot"></span> Alerta calculado (Open-Meteo) · atualizado às ' + nowTime();
+        }
       }
 
       // Qualidade do ar — Níveis Oficiais do IQAr (indicador simplificado),
@@ -2014,24 +2148,16 @@
               isRegional = true;
             }
 
-            if (!match) {
-              // Sem aviso ativo agora — substitui o texto padrão por uma
-              // mensagem do próprio INMET dizendo isso (não fica mais a
-              // previsão simulada de sol/chuva).
-              const tipBoxNone = document.querySelector('.forecast-tip');
-              const tipElNone = document.getElementById('forecastTipText');
-              const sourceElNone = document.getElementById('tipSource');
+            const sourceEl = document.getElementById('tipSource');
 
-              if (tipBoxNone) tipBoxNone.classList.add('inmet');
-              if (tipElNone) {
-                tipElNone.innerHTML =
-                  '<strong>INMET:</strong> nenhum aviso oficial ativo para ' +
-                  city + ' - ' + state + ' no momento.';
-              }
-              if (sourceElNone) {
-                sourceElNone.style.display = 'flex';
-                sourceElNone.innerHTML =
-                  '<span class="tip-dot"></span> Fonte: INMET · checado às ' + nowTime();
+            if (!match) {
+              // Sem aviso oficial ativo — o alerta calculado a partir dos
+              // dados reais continua no texto principal (não sobrescreve).
+              window.officialAlertActive = false;
+              if (sourceEl) {
+                sourceEl.style.display = 'flex';
+                sourceEl.innerHTML =
+                  '<span class="tip-dot"></span> INMET checado às ' + nowTime() + ' · sem aviso oficial — mostrando alerta calculado';
               }
               return;
             }
@@ -2039,7 +2165,14 @@
             const desc =
               match.descricao || match.resumo || match.aviso ||
               match.evento || match.titulo || '';
-            if (!desc) return;
+            if (!desc) {
+              window.officialAlertActive = false;
+              return;
+            }
+
+            // Aviso oficial de verdade — este sim tem prioridade máxima
+            // e substitui o alerta calculado.
+            window.officialAlertActive = true;
 
             const lead = isRegional
               ? 'Aviso oficial (INMET / Defesa Civil) para ' + state + ':'
@@ -2047,7 +2180,6 @@
 
             const tipBox = document.querySelector('.forecast-tip');
             const tipEl = document.getElementById('forecastTipText');
-            const sourceEl = document.getElementById('tipSource');
 
             if (tipBox) tipBox.classList.add('inmet');
             if (tipEl) {
@@ -2062,16 +2194,12 @@
             }
           })
           .catch(function () {
-            const tipElErr = document.getElementById('forecastTipText');
+            window.officialAlertActive = false;
             const sourceElErr = document.getElementById('tipSource');
-            if (tipElErr) {
-              tipElErr.innerHTML =
-                '<strong>INMET:</strong> não foi possível verificar avisos agora — tentando de novo em breve.';
-            }
             if (sourceElErr) {
               sourceElErr.style.display = 'flex';
               sourceElErr.innerHTML =
-                '<span class="tip-dot" style="background:#f87171;"></span> Fonte: INMET · falha ao checar às ' + nowTime();
+                '<span class="tip-dot" style="background:#f87171;"></span> INMET indisponível às ' + nowTime() + ' · mostrando alerta calculado';
             }
           });
       }
@@ -2206,6 +2334,9 @@
             const list = document.getElementById('dayList');
             if (!d || !list) return;
 
+            // Guarda os dados pra os cliques nos dias usarem depois.
+            window.dailyForecast = d;
+
             list.innerHTML = '';
 
             for (let i = 0; i < d.time.length; i++) {
@@ -2217,6 +2348,7 @@
 
               const row = document.createElement('div');
               row.className = i === 0 ? 'day-row today' : 'day-row';
+              row.dataset.index = i;
               row.innerHTML =
                 '<div class="day-name">' + weekday + '<span>' + dayMonth + '</span></div>' +
                 '<div class="day-icon">' + (isRain ? rainSvg : sunSvg) + '</div>' +
@@ -2225,6 +2357,11 @@
                 '<span class="day-max">' + Math.round(d.temperature_2m_max[i]) + '°</span>' +
                 '<span class="day-min">' + Math.round(d.temperature_2m_min[i]) + '°</span>' +
                 '</div>';
+
+              row.addEventListener('click', function () {
+                showDayPreview(i, weekday, dayMonth);
+              });
+
               list.appendChild(row);
             }
           })
@@ -2233,6 +2370,100 @@
             if (loading) loading.textContent = 'Não foi possível carregar a previsão de 15 dias';
           });
       }
+
+      // Clique em um dia da lista de 15 dias: troca o card principal pra
+      // mostrar a prévia daquele dia, em vez do clima ao vivo de agora.
+      function showDayPreview(i, weekday, dayMonth) {
+        const d = window.dailyForecast;
+        if (!d) return;
+
+        const rainCodesPreview = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+        const clearCodesPreview = [0, 1];
+        const code = d.weather_code[i];
+        const isRain = rainCodesPreview.indexOf(code) !== -1;
+        const isClear = clearCodesPreview.indexOf(code) !== -1;
+        const tmax = Math.round(d.temperature_2m_max[i]);
+        const tmin = Math.round(d.temperature_2m_min[i]);
+        const rainPct = Math.round(d.precipitation_probability_max[i] || 0);
+
+        document.querySelectorAll('.day-row').forEach(function (r) {
+          r.classList.toggle('selected', Number(r.dataset.index) === i);
+        });
+
+        const badge = document.getElementById('alertBadge');
+        const icon = document.getElementById('weatherIcon');
+        const temp = document.getElementById('tempValue');
+        const condition = document.getElementById('conditionText');
+        const backBtn = document.getElementById('backToNowBtn');
+
+        badge.className = 'alert-badge preview';
+        badge.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M8 2v3M16 2v3M3.5 9h17M4 5h16a1 1 0 011 1v13a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '</svg><span>Prévia · ' + weekday + ' (' + dayMonth + ')</span>';
+
+        if (isRain) {
+          icon.innerHTML =
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z" ' +
+            'fill="#94a3b8" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+            '<path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#60a5fa" stroke="#3b82f6" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '</svg>';
+        } else if (isClear) {
+          icon.innerHTML =
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="50" cy="50" r="22" fill="#fbbf24"/>' +
+            '<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round">' +
+            '<path d="M50 10v12M50 78v12M90 50H78M22 50H10M76.5 23.5l-8.5 8.5M31.5 68.5l-8.5 8.5M76.5 76.5l-8.5-8.5M31.5 31.5l-8.5-8.5"/>' +
+            '</g></svg>';
+        } else {
+          icon.innerHTML =
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z" ' +
+            'fill="#cbd5e1" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/></svg>';
+        }
+
+        temp.textContent = tmax + '°C';
+        condition.innerHTML =
+          'Mínima de <strong>' + tmin + '°C</strong> · ' + rainPct + '% de chance de chuva';
+
+        if (backBtn) backBtn.style.display = 'inline-block';
+      }
+
+      // Volta o card principal pro clima ao vivo de agora (some a prévia
+      // de um dia futuro e restaura o que a Open-Meteo tinha mandado).
+      function restoreLiveWeather() {
+        document.querySelectorAll('.day-row.selected').forEach(function (r) {
+          r.classList.remove('selected');
+        });
+
+        const backBtn = document.getElementById('backToNowBtn');
+        if (backBtn) backBtn.style.display = 'none';
+
+        if (window.appLocation) {
+          fetchRealWeather(window.appLocation.lat, window.appLocation.lon);
+        }
+      }
+
+      (function () {
+        const backBtn = document.getElementById('backToNowBtn');
+        if (backBtn) backBtn.addEventListener('click', restoreLiveWeather);
+
+        const refreshBtn = document.getElementById('refreshNowBtn');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', function () {
+            if (!window.appLocation) return;
+            refreshBtn.classList.add('spinning');
+            setTimeout(function () { refreshBtn.classList.remove('spinning'); }, 700);
+
+            fetchRealWeather(window.appLocation.lat, window.appLocation.lon);
+            fetchAirQuality(window.appLocation.lat, window.appLocation.lon);
+            if (window.currentCity && window.currentState) {
+              fetchCivilDefenseAlert(window.currentCity, window.currentState);
+            }
+          });
+        }
+      })();
     })();
   </script>
 
