@@ -243,6 +243,10 @@
       grid-column: 1 / -1;
       margin-top: 2.2rem;
     }
+
+    .party-banner {
+      grid-column: 1 / -1;
+    }
   }
 
   .reveal {
@@ -1111,12 +1115,149 @@
     .card-forecast { margin-top: 1rem; }
     footer { margin-top: 1.8rem; }
   }
+  /* ---- Splash de abertura em 3D ---- */
+
+  #splashScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81);
+    background-size: 400% 400%;
+    animation: stormFlow 8s ease infinite;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #splashScreen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .splash-icon-wrap {
+    perspective: 700px;
+    margin-bottom: 1.3rem;
+  }
+
+  .splash-icon {
+    width: 68px;
+    height: 68px;
+    transform-style: preserve-3d;
+    animation: splash3D 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes splash3D {
+    0%   { transform: rotateY(0deg) rotateX(10deg) scale(0.5); opacity: 0; }
+    55%  { transform: rotateY(400deg) rotateX(-6deg) scale(1.08); opacity: 1; }
+    100% { transform: rotateY(360deg) rotateX(0deg) scale(1); opacity: 1; }
+  }
+
+  .splash-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #ffffff, #93c5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    animation: splashFade 0.7s ease forwards;
+    animation-delay: 1s;
+  }
+
+  .splash-sub {
+    margin-top: 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(241, 245, 249, 0.4);
+    opacity: 0;
+    animation: splashFade 0.7s ease forwards;
+    animation-delay: 1.2s;
+  }
+
+  @keyframes splashFade {
+    to { opacity: 1; }
+  }
+
+  /* ---- Modo aniversário (festa) ---- */
+
+  body.party-mode {
+    --g1: #6d28d9; --g2: #db2777; --g3: #f59e0b; --g4: #0ea5e9; --g5: #6d28d9;
+  }
+
+  body.party-mode::before { background: #f472b6; }
+  body.party-mode::after  { background: #facc15; }
+
+  .party-banner {
+    width: 100%;
+    text-align: center;
+    padding: 0.8rem 1rem;
+    margin-top: 1rem;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #f472b6, #facc15, #38bdf8, #f472b6);
+    background-size: 300% 300%;
+    animation: partyGradient 4s ease infinite;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  @keyframes partyGradient {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confetti-layer span {
+    position: absolute;
+    top: -8%;
+    width: 7px;
+    height: 12px;
+    opacity: 0.9;
+    animation: confettiFall linear infinite;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(115vh) rotate(360deg); }
+  }
+
 </style>
 </head>
 <body>
 
+  <div id="splashScreen">
+    <div class="splash-icon-wrap">
+      <svg class="splash-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="splashGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#93c5fd"/>
+            <stop offset="100%" stop-color="#60a5fa"/>
+          </linearGradient>
+        </defs>
+        <circle cx="38" cy="38" r="16" fill="#fbbf24"/>
+        <path d="M40 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C87 36 94 43 94 52c0 9-7 16-16 16H40z"
+              fill="url(#splashGrad)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="splash-title">nightX Clima</div>
+    <div class="splash-sub">Carregando previsão…</div>
+  </div>
+
   <div class="lightning-flash"></div>
   <div class="rain" id="rainLayer"></div>
+  <div class="confetti-layer" id="confettiLayer"></div>
 
   <div class="container">
 
@@ -1138,6 +1279,8 @@
         <div class="manual-search-msg" id="citySearchMsg"></div>
       </div>
     </header>
+
+    <div class="party-banner" id="partyBanner" style="display: none;"></div>
 
     <div class="card card-main reveal" style="animation-delay: 0.1s;">
       <div class="alert-badge" id="alertBadge">
@@ -1328,6 +1471,30 @@
   </div>
 
   <script>
+    // ================================================================
+    // MODO ANIVERSÁRIO — edite as 4 linhas abaixo pra sua cidade e data
+    // de comemoração. Quando o app detectar essa cidade/estado dentro
+    // do período configurado, ativa o modo festa automaticamente.
+    // Data no formato 'MM-DD'.
+    // ================================================================
+    window.CITY_CELEBRATION = {
+      enabled: true,
+      city: 'Iguape',        // <- troque para o nome exato da sua cidade
+      state: 'SP',           // <- sigla do estado
+      startDate: '08-15',    // <- início da comemoração (MM-DD)
+      endDate: '08-17'       // <- fim da comemoração (MM-DD)
+    };
+
+    // Fecha a tela de abertura em 3D depois que ela já apareceu.
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        const splash = document.getElementById('splashScreen');
+        if (!splash) return;
+        splash.classList.add('hide');
+        setTimeout(function () { splash.remove(); }, 700);
+      }, 1600);
+    });
+
     // Gera algumas gotas de chuva no fundo (leve, só CSS + poucos elementos)
     (function () {
       const layer = document.getElementById('rainLayer');
@@ -1341,6 +1508,49 @@
         layer.appendChild(drop);
       }
     })();
+
+    // Verifica se a cidade/estado detectados batem com a comemoração
+    // configurada e se a data de hoje está dentro do período. Se sim,
+    // liga o modo festa (fundo colorido, confete e faixa de aniversário).
+    function checkCelebrationMode(city, state) {
+      const cfg = window.CITY_CELEBRATION;
+      if (!cfg || !cfg.enabled || !city || !state) return;
+      if (city.toLowerCase() !== cfg.city.toLowerCase()) return;
+      if (state.toUpperCase() !== cfg.state.toUpperCase()) return;
+
+      const now = new Date();
+      const mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      if (mmdd < cfg.startDate || mmdd > cfg.endDate) return;
+
+      activatePartyMode(city);
+    }
+
+    function activatePartyMode(city) {
+      if (document.body.classList.contains('party-mode')) return; // já ativo
+      document.body.classList.add('party-mode');
+
+      const banner = document.getElementById('partyBanner');
+      if (banner) {
+        banner.style.display = 'block';
+        banner.textContent = '🎉 Feliz Aniversário, ' + city + '! 🎉';
+      }
+
+      const confettiLayer = document.getElementById('confettiLayer');
+      if (confettiLayer) {
+        const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
+        const total = 40;
+        for (let i = 0; i < total; i++) {
+          const piece = document.createElement('span');
+          piece.style.left = Math.random() * 100 + '%';
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = (3 + Math.random() * 2.5) + 's';
+          piece.style.animationDelay = Math.random() * 4 + 's';
+          piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+          confettiLayer.appendChild(piece);
+        }
+      }
+    }
 
     // Relógio ao vivo + marcador "Agora" na linha do tempo,
     // atualiza sozinho com a hora real do celular (sem precisar de API).
@@ -1474,6 +1684,8 @@
       function startCivilDefensePolling(city, state) {
         window.currentCity = city;
         window.currentState = state;
+
+        checkCelebrationMode(city, state);
 
         fetchCivilDefenseAlert(city, state);
 
