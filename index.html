@@ -1308,7 +1308,7 @@
           <path d="M12 9v4M12 17h.01" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         <div class="forecast-tip-body">
-          <p id="forecastTipText"><strong>Fique atento:</strong> sol até às 14h, depois chuva forte a partir das 15h — 95% de chance.</p>
+          <p id="forecastTipText"><strong>INMET:</strong> verificando avisos oficiais para sua região…</p>
           <div class="tip-source" id="tipSource"></div>
         </div>
       </div>
@@ -1803,13 +1803,23 @@
             }
 
             if (!match) {
-              // Sem aviso ativo agora — mostra que checou, mas não some
-              // o texto padrão (não sobrescreve o "Fique atento").
+              // Sem aviso ativo agora — substitui o texto padrão por uma
+              // mensagem do próprio INMET dizendo isso (não fica mais a
+              // previsão simulada de sol/chuva).
+              const tipBoxNone = document.querySelector('.forecast-tip');
+              const tipElNone = document.getElementById('forecastTipText');
               const sourceElNone = document.getElementById('tipSource');
+
+              if (tipBoxNone) tipBoxNone.classList.add('inmet');
+              if (tipElNone) {
+                tipElNone.innerHTML =
+                  '<strong>INMET:</strong> nenhum aviso oficial ativo para ' +
+                  city + ' - ' + state + ' no momento.';
+              }
               if (sourceElNone) {
                 sourceElNone.style.display = 'flex';
                 sourceElNone.innerHTML =
-                  '<span class="tip-dot"></span> INMET · sem aviso ativo agora · checado às ' + nowTime();
+                  '<span class="tip-dot"></span> Fonte: INMET · checado às ' + nowTime();
               }
               return;
             }
@@ -1839,7 +1849,19 @@
                 '<span class="tip-dot"></span> Fonte: INMET · atualizado às ' + nowTime();
             }
           })
-          .catch(function () { /* mantém a dica padrão, sem quebrar nada */ });
+          .catch(function () {
+            const tipElErr = document.getElementById('forecastTipText');
+            const sourceElErr = document.getElementById('tipSource');
+            if (tipElErr) {
+              tipElErr.innerHTML =
+                '<strong>INMET:</strong> não foi possível verificar avisos agora — tentando de novo em breve.';
+            }
+            if (sourceElErr) {
+              sourceElErr.style.display = 'flex';
+              sourceElErr.innerHTML =
+                '<span class="tip-dot" style="background:#f87171;"></span> Fonte: INMET · falha ao checar às ' + nowTime();
+            }
+          });
       }
 
       function nowTime() {
