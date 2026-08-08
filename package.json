@@ -1,0 +1,19 @@
+{
+  "name": "metereology",
+  "version": "1.0.0",
+  "description": "nightX Clima - Weather forecast and storm alerts",
+  "private": true,
+  "scripts": {
+    "build": "echo 'No build step required for static HTML'",
+    "dev": "echo 'Open index.html in browser'"
+  },
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.12"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "weather",
+    "climate",
+    "forecast"
+  ]
+}
