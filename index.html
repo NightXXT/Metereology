@@ -2515,5 +2515,51 @@
     })();
   </script>
 
+  <script>
+    // ================================================================
+    // Barreiras básicas contra visualização casual do código-fonte.
+    // Importante: isso NÃO é segurança real — qualquer pessoa com um
+    // pouco mais de conhecimento (desabilitar JS, "curl", extensões,
+    // view-source: na barra de endereço) ainda consegue ver o código.
+    // Serve só pra afastar curiosos ocasionais, como a maioria dos
+    // sites comerciais faz.
+    // ================================================================
+
+    // Bloqueia o menu de botão direito (Inspecionar, Ver código-fonte etc.)
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+
+    // Bloqueia os atalhos mais comuns de DevTools / ver código-fonte / salvar.
+    document.addEventListener('keydown', function (e) {
+      const key = (e.key || '').toLowerCase();
+
+      // F12
+      if (e.key === 'F12') { e.preventDefault(); return false; }
+
+      // Ctrl+Shift+I / J / C (DevTools, Console, Inspecionar elemento)
+      if (e.ctrlKey && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) {
+        e.preventDefault();
+        return false;
+      }
+
+      // Ctrl+U (ver código-fonte)
+      if (e.ctrlKey && key === 'u') { e.preventDefault(); return false; }
+
+      // Ctrl+S (salvar página)
+      if (e.ctrlKey && key === 's') { e.preventDefault(); return false; }
+    });
+
+    // Mensagem no console pra quem abrir mesmo assim.
+    console.log(
+      '%c⚠ Atenção',
+      'color:#f87171; font-size:20px; font-weight:800;'
+    );
+    console.log(
+      '%cEste é um recurso do navegador voltado a desenvolvedores. Conteúdo protegido — nightX tecnologies.',
+      'color:#93c5fd; font-size:13px;'
+    );
+  </script>
+
 </body>
 </html>
