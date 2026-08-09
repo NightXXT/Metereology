@@ -41,6 +41,10 @@
     --g1: #1e293b; --g2: #334155; --g3: #1e293b; --g4: #475569; --g5: #1e293b;
   }
 
+  body.night-clear {
+    --g1: #020617; --g2: #0b1120; --g3: #111827; --g4: #1e293b; --g5: #020617;
+  }
+
   @keyframes stormFlow {
     0%   { background-position: 0% 50%; }
     50%  { background-position: 100% 50%; }
@@ -91,6 +95,16 @@
     background: #475569;
   }
 
+  body.night-clear::before {
+    background: #4338ca;
+    opacity: 0.15;
+  }
+
+  body.night-clear::after {
+    background: #1e3a8a;
+    opacity: 0.15;
+  }
+
   @keyframes driftOne {
     from { transform: translate(0, 0); }
     to   { transform: translate(7vh, 9vh); }
@@ -121,6 +135,11 @@
     opacity: 0;
   }
 
+  body.night-clear .lightning-flash {
+    animation: none;
+    opacity: 0;
+  }
+
   @keyframes flash {
     0%, 92%, 100% { opacity: 0; }
     93%  { opacity: 0.6; }
@@ -146,6 +165,39 @@
 
   body.cloudy .rain {
     opacity: 0;
+  }
+
+  body.night-clear .rain {
+    opacity: 0;
+  }
+
+  /* Céu estrelado — só aparece de noite com tempo limpo */
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  body.night-clear .stars {
+    opacity: 1;
+  }
+
+  .stars span {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #ffffff;
+    border-radius: 50%;
+    animation: twinkle ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.6); }
   }
 
   .rain span {
@@ -430,6 +482,12 @@
     background: rgba(96, 165, 250, 0.16);
     border-color: rgba(96, 165, 250, 0.4);
     color: #93c5fd;
+  }
+
+  .alert-badge.night {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: rgba(129, 140, 248, 0.4);
+    color: #c7d2fe;
   }
 
   .back-to-now {
@@ -1350,6 +1408,7 @@
 
   <div class="lightning-flash"></div>
   <div class="rain" id="rainLayer"></div>
+  <div class="stars" id="starsLayer"></div>
   <div class="confetti-layer" id="confettiLayer"></div>
 
   <div class="container">
@@ -1616,6 +1675,22 @@
         drop.style.animationDelay = Math.random() * 3 + 's';
         drop.style.height = (3 + Math.random() * 4) + 'vh';
         layer.appendChild(drop);
+      }
+    })();
+
+    // Gera as estrelas do céu noturno (ficam escondidas até o modo
+    // "night-clear" ligar, controlado só por opacidade via CSS).
+    (function () {
+      const layer = document.getElementById('starsLayer');
+      const total = 60;
+      for (let i = 0; i < total; i++) {
+        const star = document.createElement('span');
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 70 + '%';
+        star.style.width = star.style.height = (1 + Math.random() * 1.5) + 'px';
+        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+        star.style.animationDelay = Math.random() * 4 + 's';
+        layer.appendChild(star);
       }
     })();
 
@@ -1919,6 +1994,7 @@
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
           '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,precipitation,cloud_cover,weather_code' +
+          '&daily=sunrise,sunset&forecast_days=1' +
           '&timezone=auto';
 
         fetch(url)
@@ -1949,6 +2025,17 @@
 
             const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
 
+            // Dia ou noite de verdade, usando o nascer/pôr do sol reais
+            // do local detectado (não é só um horário fixo tipo 18h).
+            let isNight = false;
+            if (data.daily && data.daily.sunrise && data.daily.sunset) {
+              const now = new Date();
+              const sunrise = new Date(data.daily.sunrise[0]);
+              const sunset = new Date(data.daily.sunset[0]);
+              isNight = now < sunrise || now > sunset;
+            }
+            window.isNightNow = isNight;
+
             document.getElementById('tempValue').textContent =
               Math.round(c.temperature_2m) + '°C';
             toggleHeatIcon(c.temperature_2m);
@@ -1977,12 +2064,12 @@
             // A partir daqui, o dado real manda no fundo/ícone/badge —
             // a simulação por horário para de interferir.
             window.realWeatherActive = true;
-            document.body.classList.remove('sunny', 'cloudy');
-            if (isClearNow) document.body.classList.add('sunny');
+            document.body.classList.remove('sunny', 'cloudy', 'night-clear');
+            if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : 'sunny');
             else if (isCloudyNow) document.body.classList.add('cloudy');
 
             if (isRainingNow) {
-              badge.classList.remove('sun', 'cloudy');
+              badge.classList.remove('sun', 'cloudy', 'night');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
                 '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
@@ -2001,7 +2088,7 @@
 
               if (nowLabel) nowLabel.textContent = 'Agora · Chuva';
             } else if (isCloudyNow) {
-              badge.classList.remove('sun');
+              badge.classList.remove('sun', 'night');
               badge.classList.add('cloudy');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2018,8 +2105,26 @@
                 '</svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Nublado';
+            } else if (isNight) {
+              badge.classList.remove('cloudy', 'sun');
+              badge.classList.add('night');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M21 12.5A8.5 8.5 0 1111.5 3a7 7 0 009.5 9.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '</svg><span>Noite Estrelada</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><mask id="moonMask"><rect width="100" height="100" fill="#fff"/><circle cx="62" cy="34" r="26" fill="#000"/></mask></defs>' +
+                '<circle cx="48" cy="48" r="28" fill="#e2e8f0" mask="url(#moonMask)"/>' +
+                '<circle cx="80" cy="22" r="1.6" fill="#fff"/>' +
+                '<circle cx="88" cy="40" r="1.1" fill="#fff"/>' +
+                '<circle cx="18" cy="20" r="1.3" fill="#fff"/>' +
+                '</svg>';
+
+              if (nowLabel) nowLabel.textContent = 'Agora · Noite';
             } else {
-              badge.classList.remove('cloudy');
+              badge.classList.remove('cloudy', 'night');
               badge.classList.add('sun');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
