@@ -1310,32 +1310,34 @@
   .day-row {
     display: flex;
     align-items: center;
+    width: 100%;
     gap: 0.8rem;
-    padding: 0.75rem 0.3rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 0.7rem 0.8rem;
+    margin-bottom: 0.5rem;
+    border: none;
+    background: rgba(255, 255, 255, 0.04);
     cursor: pointer;
-    border-radius: 12px;
-    transition: background 0.2s ease;
+    border-radius: 14px;
+    font-family: inherit;
+    text-align: left;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .day-row:last-child {
+    margin-bottom: 0;
   }
 
   .day-row:active {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(0.98);
   }
 
   .day-row.selected {
-    background: rgba(96, 165, 250, 0.14);
-    border-top-color: transparent;
-  }
-
-  .day-row:first-child {
-    border-top: none;
+    background: rgba(96, 165, 250, 0.16);
   }
 
   .day-row.today {
-    background: rgba(59, 130, 246, 0.1);
-    border-top: none;
-    border-radius: 12px;
-    margin-bottom: 0.2rem;
+    background: rgba(59, 130, 246, 0.12);
   }
 
   .day-row.extra-day {
@@ -2808,7 +2810,8 @@
               const isRain = rainCodes.indexOf(d.weather_code[i]) !== -1;
               const rainPct = Math.round(d.precipitation_probability_max[i] || 0);
 
-              const row = document.createElement('div');
+              const row = document.createElement('button');
+              row.type = 'button';
               row.className = i === 0 ? 'day-row today' : 'day-row';
               if (i >= 5) row.className += ' extra-day';
               row.dataset.index = i;
