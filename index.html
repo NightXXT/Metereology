@@ -25,28 +25,42 @@
     color: #f1f5f9;
     display: flex;
     justify-content: center;
-    --g1: #0f172a; --g2: #1e1b4b; --g3: #1e293b; --g4: #312e81; --g5: #0f172a;
-    background: linear-gradient(-45deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g5));
+    background-color: #0f172a;
+    position: relative;
+  }
+
+  /* Duas camadas de gradiente sobrepostas — quando o clima muda, uma
+     desaparece enquanto a outra surge por baixo, dando um crossfade
+     suave de verdade (variável CSS sozinha não anima bem entre cores). */
+  .bg-gradient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
     background-size: 400% 400%;
     animation: stormFlow 16s ease infinite;
-    position: relative;
-    transition: background 1.2s ease;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    background-image: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81, #0f172a);
   }
 
-  body.sunny {
-    --g1: #0c4a6e; --g2: #075985; --g3: #164e63; --g4: #0e7490; --g5: #0c4a6e;
+  .bg-gradient.active {
+    opacity: 1;
   }
 
-  body.cloudy {
-    --g1: #1e293b; --g2: #334155; --g3: #1e293b; --g4: #475569; --g5: #1e293b;
+  .bg-gradient.state-sunny {
+    background-image: linear-gradient(-45deg, #0c4a6e, #075985, #164e63, #0e7490, #0c4a6e);
   }
 
-  body.snowy {
-    --g1: #1e3a5f; --g2: #334155; --g3: #475569; --g4: #64748b; --g5: #1e3a5f;
+  .bg-gradient.state-cloudy {
+    background-image: linear-gradient(-45deg, #1e293b, #334155, #1e293b, #475569, #1e293b);
   }
 
-  body.night-clear {
-    --g1: #020617; --g2: #0b1120; --g3: #111827; --g4: #1e293b; --g5: #020617;
+  .bg-gradient.state-snowy {
+    background-image: linear-gradient(-45deg, #1e3a5f, #334155, #475569, #64748b, #1e3a5f);
+  }
+
+  .bg-gradient.state-night {
+    background-image: linear-gradient(-45deg, #020617, #0b1120, #111827, #1e293b, #020617);
   }
 
   @keyframes stormFlow {
@@ -1445,6 +1459,9 @@
 </head>
 <body>
 
+  <div class="bg-gradient active" id="bgLayerA"></div>
+  <div class="bg-gradient" id="bgLayerB"></div>
+
   <div id="splashScreen">
     <div class="splash-icon-wrap">
       <svg class="splash-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1794,6 +1811,27 @@
       if (heatIcon) heatIcon.style.display = temperature > 30 ? 'inline-flex' : 'none';
     }
 
+    // Crossfade suave do fundo — em vez de trocar a cor na hora, uma
+    // camada nova aparece por cima enquanto a de baixo desaparece.
+    // state: 'default' | 'sunny' | 'cloudy' | 'snowy' | 'night'
+    function setBackgroundState(state) {
+      const a = document.getElementById('bgLayerA');
+      const b = document.getElementById('bgLayerB');
+      if (!a || !b) return;
+
+      const targetClass = 'bg-gradient' + (state && state !== 'default' ? ' state-' + state : '');
+      const active = a.classList.contains('active') ? a : b;
+      const inactive = active === a ? b : a;
+
+      if (active.className === targetClass) return; // já é esse estado, nada a fazer
+
+      inactive.className = targetClass;
+      // força o navegador a registrar o novo estado antes de animar
+      void inactive.offsetWidth;
+      inactive.classList.add('active');
+      active.classList.remove('active');
+    }
+
     function activatePartyMode(city) {
       if (document.body.classList.contains('party-mode')) return; // já ativo
       document.body.classList.add('party-mode');
@@ -1861,6 +1899,7 @@
         const isRain = hourDecimal >= 15 && hourDecimal < 21;
 
         document.body.classList.toggle('sunny', isSun);
+        setBackgroundState(isSun ? 'sunny' : 'default');
 
         if (isSun) {
           badge.classList.add('sun');
@@ -2145,6 +2184,12 @@
             if (isSnowingNow) document.body.classList.add('snowy');
             else if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : 'sunny');
             else if (isCloudyNow) document.body.classList.add('cloudy');
+
+            setBackgroundState(
+              isSnowingNow ? 'snowy' :
+              isClearNow ? (isNight ? 'night' : 'sunny') :
+              isCloudyNow ? 'cloudy' : 'default'
+            );
 
             if (isSnowingNow) {
               badge.classList.remove('sun', 'cloudy', 'night');
