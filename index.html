@@ -51,6 +51,10 @@
     background-image: linear-gradient(-45deg, #0c4a6e, #075985, #164e63, #0e7490, #0c4a6e);
   }
 
+  .bg-gradient.state-morning {
+    background-image: linear-gradient(-45deg, #7c2d12, #1e3a5f, #b45309, #0c4a6e, #7c2d12);
+  }
+
   .bg-gradient.state-cloudy {
     background-image: linear-gradient(-45deg, #1e293b, #334155, #1e293b, #475569, #1e293b);
   }
@@ -105,6 +109,14 @@
     background: #0ea5e9;
   }
 
+  body.morning::before {
+    background: #fb923c;
+  }
+
+  body.morning::after {
+    background: #1e40af;
+  }
+
   body.cloudy::before {
     background: #64748b;
   }
@@ -149,10 +161,20 @@
     opacity: 0;
     z-index: 0;
     pointer-events: none;
+  }
+
+  /* Só pisca de verdade quando é tempestade com raio de fato —
+     chuva comum (sem trovão) não ativa o flash de fundo. */
+  body.thunder .lightning-flash {
     animation: flash 9s ease-in-out infinite;
   }
 
   body.sunny .lightning-flash {
+    animation: none;
+    opacity: 0;
+  }
+
+  body.morning .lightning-flash {
     animation: none;
     opacity: 0;
   }
@@ -192,6 +214,10 @@
   }
 
   body.sunny .rain {
+    opacity: 0;
+  }
+
+  body.morning .rain {
     opacity: 0;
   }
 
@@ -517,24 +543,57 @@
   .alert-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    background: rgba(239, 68, 68, 0.18);
-    border: 1px solid rgba(248, 113, 113, 0.4);
-    color: #fca5a5;
-    font-size: 0.72rem;
+    gap: 0.35rem;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(203, 213, 225, 0.25);
+    color: #cbd5e1;
+    font-size: 0.66rem;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
-    padding: 0.4rem 0.8rem;
+    padding: 0.32rem 0.7rem;
     border-radius: 999px;
     margin-bottom: 1.4rem;
     transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+  }
+
+  .alert-badge.loading {
+    opacity: 0.7;
+  }
+
+  /* Só chuva/tempestade de verdade (raio) ganha destaque forte —
+     o resto fica discreto pra não competir por atenção. */
+  .alert-badge.severe {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0.5rem 1rem;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fca5a5;
+    animation: severePulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes severePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+    50%      { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+  }
+
+  .alert-badge.rain-mild {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.32);
+    color: #93c5fd;
   }
 
   .alert-badge.sun {
     background: rgba(251, 191, 36, 0.16);
     border-color: rgba(251, 191, 36, 0.4);
     color: #fde68a;
+  }
+
+  .alert-badge.morning {
+    background: rgba(251, 146, 60, 0.16);
+    border-color: rgba(251, 146, 60, 0.4);
+    color: #fed7aa;
   }
 
   .alert-badge.cloudy {
@@ -592,6 +651,26 @@
   .bolt {
     animation: strike 2.4s ease-in-out infinite;
     transform-origin: center;
+  }
+
+  .cloud-float {
+    animation: cloudFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes cloudFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-3px); }
+  }
+
+  .rain-line {
+    animation: rainLineFall 1s ease-in infinite;
+    transform-origin: center top;
+  }
+
+  @keyframes rainLineFall {
+    0%   { transform: translateY(-6px); opacity: 0; }
+    30%  { opacity: 1; }
+    100% { transform: translateY(12px); opacity: 0; }
   }
 
   @keyframes strike {
@@ -669,17 +748,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.6rem 0.3rem;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    gap: 0.22rem;
+    padding: 0.5rem 0.3rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   .stat-icon {
     position: relative;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -742,16 +821,16 @@
   }
 
   .stat-pill .stat-value {
-    font-size: 0.88rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    color: #f1f5f9;
+    color: #e2e8f0;
   }
 
   .stat-pill .stat-label {
-    font-size: 0.62rem;
-    letter-spacing: 0.5px;
+    font-size: 0.56rem;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.45);
+    color: rgba(241, 245, 249, 0.38);
   }
 
   .live-source-row {
@@ -804,23 +883,23 @@
   .air-quality {
     display: none;
     align-items: flex-start;
-    gap: 0.7rem;
-    margin-top: 1rem;
-    padding: 0.75rem 0.9rem;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 0.55rem;
+    margin-top: 0.8rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   .aqi-dot {
     flex-shrink: 0;
-    width: 10px;
-    height: 10px;
-    margin-top: 0.3rem;
+    width: 7px;
+    height: 7px;
+    margin-top: 0.32rem;
     border-radius: 50%;
     background: #94a3b8;
-    box-shadow: 0 0 8px currentColor;
-    animation: aqiPulse 1.8s ease-in-out infinite;
+    box-shadow: 0 0 5px currentColor;
+    animation: aqiPulse 2.4s ease-in-out infinite;
   }
 
   @keyframes aqiPulse {
@@ -842,25 +921,25 @@
   }
 
   .aqi-value {
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: #f1f5f9;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: rgba(226, 232, 240, 0.85);
   }
 
   .aqi-label {
-    font-size: 0.75rem;
-    color: rgba(241, 245, 249, 0.6);
-  }
-
-  .aqi-desc {
-    font-size: 0.72rem;
-    line-height: 1.4;
+    font-size: 0.66rem;
     color: rgba(241, 245, 249, 0.45);
   }
 
+  .aqi-desc {
+    font-size: 0.64rem;
+    line-height: 1.4;
+    color: rgba(241, 245, 249, 0.35);
+  }
+
   .card-forecast {
-    margin-top: 1.2rem;
-    padding: 1.4rem 1.3rem;
+    margin-top: 1.6rem;
+    padding: 1.3rem 1.3rem;
   }
 
   .card-forecast h2 {
@@ -875,7 +954,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1.4rem;
+    margin-bottom: 1rem;
   }
 
   .live-clock {
@@ -904,8 +983,8 @@
 
   .timeline-track {
     position: relative;
-    padding-top: 2.5rem;
-    margin-bottom: 1.3rem;
+    padding-top: 2rem;
+    margin-bottom: 1rem;
   }
 
   .track-bg {
@@ -948,7 +1027,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: calc(2.5rem + 4px);
+    height: calc(2rem + 4px);
     opacity: 0;
     transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     animation: markerIn 0.5s ease forwards;
@@ -1008,10 +1087,10 @@
 
   .hour-scroll {
     display: flex;
-    gap: 0.6rem;
+    gap: 0.5rem;
     overflow-x: auto;
     padding-bottom: 0.2rem;
-    margin-bottom: 1.3rem;
+    margin-bottom: 0.4rem;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
   }
@@ -1022,13 +1101,13 @@
 
   .hour-pill {
     flex: 0 0 auto;
-    width: 54px;
+    width: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.7rem 0.3rem;
-    border-radius: 16px;
+    gap: 0.28rem;
+    padding: 0.55rem 0.25rem;
+    border-radius: 14px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
     scroll-snap-align: start;
@@ -1133,17 +1212,25 @@
   }
 
   .forecast-tip p {
-    font-size: 0.83rem;
+    font-size: 0.8rem;
     line-height: 1.5;
-    color: rgba(241, 245, 249, 0.75);
+    color: rgba(241, 245, 249, 0.6);
   }
 
   .forecast-tip strong {
-    color: #fca5a5;
+    color: #cbd5e1;
   }
 
   .forecast-tip.inmet strong {
     color: #93c5fd;
+  }
+
+  .forecast-tip.severe strong {
+    color: #fca5a5;
+  }
+
+  .forecast-tip.severe svg path {
+    stroke: #fca5a5 !important;
   }
 
   .tip-source {
@@ -1167,9 +1254,9 @@
   /* ---- Previsão de 15 dias ---- */
 
   .card-15day {
-    margin-top: 1.2rem;
+    margin-top: 1.6rem;
     margin-bottom: 0.4rem;
-    padding: 1.5rem 1.4rem 0.6rem;
+    padding: 1.4rem 1.4rem 0.6rem;
     overflow: hidden;
   }
 
@@ -1249,6 +1336,28 @@
     border-top: none;
     border-radius: 12px;
     margin-bottom: 0.2rem;
+  }
+
+  .day-row.extra-day {
+    display: none;
+  }
+
+  .day-list.expanded .day-row.extra-day {
+    display: flex;
+  }
+
+  .see-more-days {
+    display: block;
+    width: 100%;
+    margin-top: 0.9rem;
+    padding: 0.55rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: rgba(226, 232, 240, 0.75);
+    text-align: center;
   }
 
   .day-row .day-name {
@@ -1510,12 +1619,12 @@
     <div class="party-banner" id="partyBanner" style="display: none;"></div>
 
     <div class="card card-main reveal" style="animation-delay: 0.1s;">
-      <div class="alert-badge" id="alertBadge">
+      <div class="alert-badge loading" id="alertBadge">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Risco de Ciclone / Tempestade</span>
+        <span>Carregando previsão…</span>
       </div>
 
       <div class="weather-icon" id="weatherIcon">
@@ -1689,10 +1798,10 @@
         </div>
       </div>
 
-      <div class="forecast-tip">
+      <div class="forecast-tip" id="forecastTipBox">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#fca5a5" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M12 9v4M12 17h.01" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="9" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M12 8h.01M11 11.5h1v5h1" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div class="forecast-tip-body">
           <p id="forecastTipText"><strong>INMET:</strong> verificando avisos oficiais para sua região…</p>
@@ -1702,10 +1811,11 @@
     </div>
 
     <div class="card card-15day reveal" style="animation-delay: 0.25s;">
-      <h2>Previsão de 15 dias</h2>
+      <h2>Próximos dias</h2>
       <div class="day-list" id="dayList">
         <div class="day-loading" id="dayLoading">Carregando previsão…</div>
       </div>
+      <button type="button" class="see-more-days" id="seeMoreDaysBtn" style="display: none;">Ver 15 dias completos</button>
     </div>
 
     <footer class="reveal-up" style="animation-delay: 0.3s;">
@@ -1921,7 +2031,7 @@
           condition.innerHTML = 'Sensação de <strong>26°C</strong> · Céu limpo, vento fraco';
           nowLabel.textContent = 'Agora · Sol';
         } else if (isRain) {
-          badge.classList.remove('sun');
+          badge.className = 'alert-badge severe';
           badge.innerHTML =
             '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
             '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
@@ -2118,6 +2228,7 @@
             if (!c) return;
 
             const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+            const thunderCodes = [95, 96, 99];
             const snowCodes = [71, 73, 75, 77, 85, 86];
             const clearCodes = [0, 1];
 
@@ -2129,6 +2240,9 @@
 
             const isSnowingNow = snowCodes.indexOf(c.weather_code) !== -1;
             const isRainingNow = !isSnowingNow && (precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1);
+            // Só tem raio de verdade em código de tempestade (95/96/99) —
+            // chuva comum (chuvisco, pancada) não acende o raio.
+            const isThunderNow = isRainingNow && thunderCodes.indexOf(c.weather_code) !== -1;
 
             let isClearNow, isCloudyNow;
             if (!isRainingNow && !isSnowingNow && cloudCover != null) {
@@ -2151,6 +2265,10 @@
               isNight = now < sunrise || now > sunset;
             }
             window.isNightNow = isNight;
+
+            // Manhã ou tarde (só importa quando não é noite) — usa a
+            // hora real do celular.
+            const isMorning = new Date().getHours() < 12;
 
             document.getElementById('tempValue').textContent =
               Math.round(c.temperature_2m) + '°C';
@@ -2180,19 +2298,23 @@
             // A partir daqui, o dado real manda no fundo/ícone/badge —
             // a simulação por horário para de interferir.
             window.realWeatherActive = true;
-            document.body.classList.remove('sunny', 'cloudy', 'night-clear', 'snowy');
+            document.body.classList.remove('sunny', 'morning', 'cloudy', 'night-clear', 'snowy', 'thunder');
             if (isSnowingNow) document.body.classList.add('snowy');
-            else if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : 'sunny');
+            else if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : (isMorning ? 'morning' : 'sunny'));
             else if (isCloudyNow) document.body.classList.add('cloudy');
+            if (isThunderNow) document.body.classList.add('thunder');
 
             setBackgroundState(
               isSnowingNow ? 'snowy' :
-              isClearNow ? (isNight ? 'night' : 'sunny') :
+              isClearNow ? (isNight ? 'night' : (isMorning ? 'morning' : 'sunny')) :
               isCloudyNow ? 'cloudy' : 'default'
             );
 
+            // Reseta o badge pra classe base — cada ramo abaixo só
+            // adiciona a classe de estilo que precisa.
+            badge.className = 'alert-badge';
+
             if (isSnowingNow) {
-              badge.classList.remove('sun', 'cloudy', 'night');
               badge.classList.add('snowy');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2212,8 +2334,8 @@
                 '</g></svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Neve';
-            } else if (isRainingNow) {
-              badge.classList.remove('sun', 'cloudy', 'night', 'snowy');
+            } else if (isThunderNow) {
+              badge.classList.add('severe');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
                 '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
@@ -2225,14 +2347,37 @@
                 '<defs><linearGradient id="cloudGradR" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
                 '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>' +
                 '</linearGradient></defs>' +
+                '<g class="cloud-float">' +
                 '<path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z" ' +
                 'fill="url(#cloudGradR)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
-                '<path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#facc15" stroke="#fbbf24" stroke-width="1.2" stroke-linejoin="round"/>' +
-                '</svg>';
+                '<path class="bolt" d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#facc15" stroke="#fbbf24" stroke-width="1.2" stroke-linejoin="round"/>' +
+                '</g></svg>';
+
+              if (nowLabel) nowLabel.textContent = 'Agora · Tempestade';
+            } else if (isRainingNow) {
+              badge.classList.add('rain-mild');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '</svg><span>Chuva</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="cloudGradP" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>' +
+                '</linearGradient></defs>' +
+                '<g class="cloud-float">' +
+                '<path d="M28 58c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 28 84 35 84 44c0 9-7 16-16 16H28z" ' +
+                'fill="url(#cloudGradP)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+                '</g>' +
+                '<g stroke="#60a5fa" stroke-width="3.2" stroke-linecap="round">' +
+                '<path class="rain-line" d="M34 66v14" style="animation-delay:0s"/>' +
+                '<path class="rain-line" d="M50 70v14" style="animation-delay:0.3s"/>' +
+                '<path class="rain-line" d="M66 66v14" style="animation-delay:0.6s"/>' +
+                '</g></svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Chuva';
             } else if (isCloudyNow) {
-              badge.classList.remove('sun', 'night', 'snowy');
               badge.classList.add('cloudy');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2250,7 +2395,6 @@
 
               if (nowLabel) nowLabel.textContent = 'Agora · Nublado';
             } else if (isNight) {
-              badge.classList.remove('cloudy', 'sun', 'snowy');
               badge.classList.add('night');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2267,14 +2411,29 @@
                 '</svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Noite';
+            } else if (isMorning) {
+              badge.classList.add('morning');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<circle cx="12" cy="17" r="4.5" stroke="currentColor" stroke-width="2"/>' +
+                '<path d="M12 3v3M4.2 8.2l1.8 1.8M19.8 8.2L18 10M2 17h2.5M19.5 17H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+                '</svg><span>Manhã Ensolarada</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<circle cx="50" cy="60" r="20" fill="#fbbf24"/>' +
+                '<g stroke="#fb923c" stroke-width="5" stroke-linecap="round">' +
+                '<path d="M50 28v10M20 60h10M80 60h10M27 37l7 7M73 37l-7 7"/>' +
+                '</g></svg>';
+
+              if (nowLabel) nowLabel.textContent = 'Agora · Manhã';
             } else {
-              badge.classList.remove('cloudy', 'night', 'snowy');
               badge.classList.add('sun');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
                 '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/>' +
                 '<path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-                '</svg><span>Sem risco no momento</span>';
+                '</svg><span>Tarde Ensolarada</span>';
 
               icon.innerHTML =
                 '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2283,7 +2442,7 @@
                 '<path d="M50 10v12M50 78v12M90 50H78M22 50H10M76.5 23.5l-8.5 8.5M31.5 68.5l-8.5 8.5M76.5 76.5l-8.5-8.5M31.5 31.5l-8.5-8.5"/>' +
                 '</g></svg>';
 
-              if (nowLabel) nowLabel.textContent = 'Agora · Sol';
+              if (nowLabel) nowLabel.textContent = 'Agora · Tarde';
             }
 
             const sourceEl = document.getElementById('liveSource');
@@ -2309,26 +2468,33 @@
       function updateLocalAlertTip(c, rainChance) {
         const tipEl = document.getElementById('forecastTipText');
         const sourceEl = document.getElementById('tipSource');
+        const tipBox = document.getElementById('forecastTipBox');
         if (!tipEl) return;
 
         const severeCodes = [65, 67, 82, 95, 96, 99];
         let text;
+        let isSevere = false;
 
         if (severeCodes.indexOf(c.weather_code) !== -1) {
           text = '<strong>Alerta:</strong> chuva forte / tempestade no momento — evite áreas de risco e alagamentos.';
+          isSevere = true;
         } else if (c.wind_speed_10m >= 40) {
           text = '<strong>Alerta:</strong> ventos fortes agora (' + Math.round(c.wind_speed_10m) + 'km/h) — cuidado com objetos soltos e árvores.';
+          isSevere = true;
         } else if (rainChance >= 70) {
           text = '<strong>Fique atento:</strong> ' + Math.round(rainChance) + '% de chance de chuva forte nas próximas horas.';
         } else if (c.temperature_2m >= 35) {
           text = '<strong>Alerta:</strong> calor intenso (' + Math.round(c.temperature_2m) + '°C) — hidrate-se e evite exposição prolongada ao sol.';
+          isSevere = true;
         } else if (c.temperature_2m <= 8) {
           text = '<strong>Alerta:</strong> frio intenso (' + Math.round(c.temperature_2m) + '°C) — agasalhe-se bem.';
+          isSevere = true;
         } else {
-          text = '<strong>Sem risco relevante</strong> no momento, com base nos dados atuais.';
+          text = 'Sem risco relevante no momento, com base nos dados atuais.';
         }
 
         tipEl.innerHTML = text;
+        if (tipBox) tipBox.classList.toggle('severe', isSevere);
         if (sourceEl) {
           sourceEl.style.display = 'flex';
           sourceEl.innerHTML =
@@ -2477,7 +2643,7 @@
             const tipBox = document.querySelector('.forecast-tip');
             const tipEl = document.getElementById('forecastTipText');
 
-            if (tipBox) tipBox.classList.add('inmet');
+            if (tipBox) tipBox.classList.add('inmet', 'severe');
             if (tipEl) {
               tipEl.innerHTML =
                 '<strong>' + lead + '</strong> ' +
@@ -2644,6 +2810,7 @@
 
               const row = document.createElement('div');
               row.className = i === 0 ? 'day-row today' : 'day-row';
+              if (i >= 5) row.className += ' extra-day';
               row.dataset.index = i;
               row.innerHTML =
                 '<div class="day-name">' + weekday + '<span>' + dayMonth + '</span></div>' +
@@ -2660,6 +2827,9 @@
 
               list.appendChild(row);
             }
+
+            const seeMoreBtn = document.getElementById('seeMoreDaysBtn');
+            if (seeMoreBtn && d.time.length > 5) seeMoreBtn.style.display = 'block';
           })
           .catch(function () {
             const loading = document.getElementById('dayLoading');
@@ -2745,6 +2915,15 @@
       (function () {
         const backBtn = document.getElementById('backToNowBtn');
         if (backBtn) backBtn.addEventListener('click', restoreLiveWeather);
+
+        const seeMoreBtn = document.getElementById('seeMoreDaysBtn');
+        const dayList = document.getElementById('dayList');
+        if (seeMoreBtn && dayList) {
+          seeMoreBtn.addEventListener('click', function () {
+            const expanded = dayList.classList.toggle('expanded');
+            seeMoreBtn.textContent = expanded ? 'Ver menos' : 'Ver 15 dias completos';
+          });
+        }
 
         const refreshBtn = document.getElementById('refreshNowBtn');
         if (refreshBtn) {
