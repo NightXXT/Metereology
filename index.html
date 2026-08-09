@@ -41,6 +41,10 @@
     --g1: #1e293b; --g2: #334155; --g3: #1e293b; --g4: #475569; --g5: #1e293b;
   }
 
+  body.snowy {
+    --g1: #1e3a5f; --g2: #334155; --g3: #475569; --g4: #64748b; --g5: #1e3a5f;
+  }
+
   body.night-clear {
     --g1: #020617; --g2: #0b1120; --g3: #111827; --g4: #1e293b; --g5: #020617;
   }
@@ -95,6 +99,15 @@
     background: #475569;
   }
 
+  body.snowy::before {
+    background: #e0f2fe;
+    opacity: 0.18;
+  }
+
+  body.snowy::after {
+    background: #94a3b8;
+  }
+
   body.night-clear::before {
     background: #4338ca;
     opacity: 0.15;
@@ -140,6 +153,11 @@
     opacity: 0;
   }
 
+  body.snowy .lightning-flash {
+    animation: none;
+    opacity: 0;
+  }
+
   @keyframes flash {
     0%, 92%, 100% { opacity: 0; }
     93%  { opacity: 0.6; }
@@ -169,6 +187,39 @@
 
   body.night-clear .rain {
     opacity: 0;
+  }
+
+  body.snowy .rain {
+    opacity: 0;
+  }
+
+  /* Neve caindo — some sozinha quando não é o estado ativo */
+  .snow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  body.snowy .snow {
+    opacity: 0.85;
+  }
+
+  .snow span {
+    position: absolute;
+    top: -5%;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: snowFall linear infinite;
+  }
+
+  @keyframes snowFall {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    50%  { transform: translate(3vw, 55vh) rotate(180deg); }
+    100% { transform: translate(-2vw, 115vh) rotate(360deg); }
   }
 
   /* Céu estrelado — só aparece de noite com tempo limpo */
@@ -488,6 +539,12 @@
     background: rgba(99, 102, 241, 0.18);
     border-color: rgba(129, 140, 248, 0.4);
     color: #c7d2fe;
+  }
+
+  .alert-badge.snowy {
+    background: rgba(224, 242, 254, 0.16);
+    border-color: rgba(186, 230, 253, 0.4);
+    color: #e0f2fe;
   }
 
   .back-to-now {
@@ -1408,6 +1465,7 @@
 
   <div class="lightning-flash"></div>
   <div class="rain" id="rainLayer"></div>
+  <div class="snow" id="snowLayer"></div>
   <div class="stars" id="starsLayer"></div>
   <div class="confetti-layer" id="confettiLayer"></div>
 
@@ -1691,6 +1749,23 @@
         star.style.animationDuration = (2 + Math.random() * 3) + 's';
         star.style.animationDelay = Math.random() * 4 + 's';
         layer.appendChild(star);
+      }
+    })();
+
+    // Gera os flocos de neve (escondidos até o modo "snowy" ligar).
+    (function () {
+      const layer = document.getElementById('snowLayer');
+      const total = 34;
+      for (let i = 0; i < total; i++) {
+        const flake = document.createElement('span');
+        const size = 3 + Math.random() * 4;
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.width = size + 'px';
+        flake.style.height = size + 'px';
+        flake.style.opacity = 0.5 + Math.random() * 0.5;
+        flake.style.animationDuration = (7 + Math.random() * 6) + 's';
+        flake.style.animationDelay = Math.random() * 8 + 's';
+        layer.appendChild(flake);
       }
     })();
 
@@ -2004,6 +2079,7 @@
             if (!c) return;
 
             const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+            const snowCodes = [71, 73, 75, 77, 85, 86];
             const clearCodes = [0, 1];
 
             // Precisão maior: usa a chuva REAL (mm) e a cobertura de nuvens
@@ -2012,15 +2088,16 @@
             const cloudCover = c.cloud_cover != null ? c.cloud_cover : null;
             const precipNow = c.precipitation != null ? c.precipitation : 0;
 
-            const isRainingNow = precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1;
+            const isSnowingNow = snowCodes.indexOf(c.weather_code) !== -1;
+            const isRainingNow = !isSnowingNow && (precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1);
 
             let isClearNow, isCloudyNow;
-            if (!isRainingNow && cloudCover != null) {
+            if (!isRainingNow && !isSnowingNow && cloudCover != null) {
               isClearNow = cloudCover <= 25;
               isCloudyNow = !isClearNow;
             } else {
-              isClearNow = !isRainingNow && clearCodes.indexOf(c.weather_code) !== -1;
-              isCloudyNow = !isRainingNow && !isClearNow;
+              isClearNow = !isRainingNow && !isSnowingNow && clearCodes.indexOf(c.weather_code) !== -1;
+              isCloudyNow = !isRainingNow && !isSnowingNow && !isClearNow;
             }
 
             const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
@@ -2064,12 +2141,34 @@
             // A partir daqui, o dado real manda no fundo/ícone/badge —
             // a simulação por horário para de interferir.
             window.realWeatherActive = true;
-            document.body.classList.remove('sunny', 'cloudy', 'night-clear');
-            if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : 'sunny');
+            document.body.classList.remove('sunny', 'cloudy', 'night-clear', 'snowy');
+            if (isSnowingNow) document.body.classList.add('snowy');
+            else if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : 'sunny');
             else if (isCloudyNow) document.body.classList.add('cloudy');
 
-            if (isRainingNow) {
+            if (isSnowingNow) {
               badge.classList.remove('sun', 'cloudy', 'night');
+              badge.classList.add('snowy');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+                '</svg><span>Nevando</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="cloudGradS" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>' +
+                '</linearGradient></defs>' +
+                '<path d="M28 58c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 28 84 35 84 44c0 9-7 16-16 16H28z" ' +
+                'fill="url(#cloudGradS)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+                '<g stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round">' +
+                '<path d="M36 70v18M27 79h18"/><path d="M64 70v18M55 79h18"/>' +
+                '<path d="M50 76v18M41 85h18"/>' +
+                '</g></svg>';
+
+              if (nowLabel) nowLabel.textContent = 'Agora · Neve';
+            } else if (isRainingNow) {
+              badge.classList.remove('sun', 'cloudy', 'night', 'snowy');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
                 '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
@@ -2088,7 +2187,7 @@
 
               if (nowLabel) nowLabel.textContent = 'Agora · Chuva';
             } else if (isCloudyNow) {
-              badge.classList.remove('sun', 'night');
+              badge.classList.remove('sun', 'night', 'snowy');
               badge.classList.add('cloudy');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2106,7 +2205,7 @@
 
               if (nowLabel) nowLabel.textContent = 'Agora · Nublado';
             } else if (isNight) {
-              badge.classList.remove('cloudy', 'sun');
+              badge.classList.remove('cloudy', 'sun', 'snowy');
               badge.classList.add('night');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2124,7 +2223,7 @@
 
               if (nowLabel) nowLabel.textContent = 'Agora · Noite';
             } else {
-              badge.classList.remove('cloudy', 'night');
+              badge.classList.remove('cloudy', 'night', 'snowy');
               badge.classList.add('sun');
               badge.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
