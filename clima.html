@@ -2,16 +2,43 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<title>nightX Clima</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meteorology — Clima ao vivo</title>
+<meta name="description" content="Temperatura, previsão e avisos oficiais INMET para sua cidade. Previsão via Open-Meteo, avisos via INMET.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#05070B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Meteorology — Clima ao vivo">
+<meta property="og:description" content="Previsão local e avisos oficiais INMET para quem decide com base no tempo.">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2305070B' stroke='%2345E8E0' stroke-width='2'/><circle cx='16' cy='16' r='5' fill='%2345E8E0' opacity='.8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --bg-void: #05070B;
+    --bg-surface: #0B111A;
+    --text-primary: #EEF3FA;
+    --text-secondary: #93A2B8;
+    --text-muted: rgba(238, 243, 250, 0.45);
+    --accent-storm: #45E8E0;
+    --accent-violet: #7C6CF6;
+    --line: rgba(255, 255, 255, 0.12);
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
   * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    color-scheme: dark;
   }
 
   html, body {
@@ -21,12 +48,21 @@
 
   body {
     min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #f1f5f9;
+    font-family: var(--font-body);
+    color: var(--text-primary);
     display: flex;
     justify-content: center;
-    background-color: #0f172a;
+    background-color: var(--bg-void);
     position: relative;
+  }
+
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-storm);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   /* Duas camadas de gradiente sobrepostas — quando o clima muda, uma
@@ -40,7 +76,7 @@
     animation: stormFlow 16s ease infinite;
     opacity: 0;
     transition: opacity 1.6s ease;
-    background-image: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81, #0f172a);
+    background-image: linear-gradient(-45deg, #05070B, #0B111A, #121B29, #1a2436, #05070B);
   }
 
   .bg-gradient.active {
@@ -88,14 +124,14 @@
   }
 
   body::before {
-    background: #4338ca;
+    background: var(--accent-violet);
     top: -15%;
     left: -25%;
     animation: driftOne 13s ease-in-out infinite alternate;
   }
 
   body::after {
-    background: #334155;
+    background: #1a2436;
     bottom: -15%;
     right: -20%;
     animation: driftTwo 15s ease-in-out infinite alternate;
@@ -1067,7 +1103,7 @@
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: #0f172a;
+    color: #05070B;
     background: #ffffff;
     padding: 0.1rem 0.4rem;
     border-radius: 6px;
@@ -1458,7 +1494,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81);
+    background: linear-gradient(-45deg, #05070B, #1e1b4b, #1e293b, #312e81);
     background-size: 400% 400%;
     animation: stormFlow 8s ease infinite;
     transition: opacity 0.6s ease, visibility 0.6s ease;
@@ -1534,7 +1570,7 @@
     background: linear-gradient(90deg, #f472b6, #facc15, #38bdf8, #f472b6);
     background-size: 300% 300%;
     animation: partyGradient 4s ease infinite;
-    color: #0f172a;
+    color: #05070B;
     font-weight: 800;
     font-size: 0.95rem;
   }
