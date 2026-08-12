@@ -2,43 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Meteorology — Clima ao vivo</title>
-<meta name="description" content="Temperatura, previsão e avisos oficiais INMET para sua cidade. Previsão via Open-Meteo, avisos via INMET.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>nightX Clima</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#05070B">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Meteorology — Clima ao vivo">
-<meta property="og:description" content="Previsão local e avisos oficiais INMET para quem decide com base no tempo.">
-<meta property="og:locale" content="pt_BR">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2305070B' stroke='%2345E8E0' stroke-width='2'/><circle cx='16' cy='16' r='5' fill='%2345E8E0' opacity='.8'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0f172a">
 <style>
-  :root {
-    --bg-void: #05070B;
-    --bg-surface: #0B111A;
-    --text-primary: #EEF3FA;
-    --text-secondary: #93A2B8;
-    --text-muted: rgba(238, 243, 250, 0.45);
-    --accent-storm: #45E8E0;
-    --accent-violet: #7C6CF6;
-    --line: rgba(255, 255, 255, 0.12);
-    --font-display: 'Space Grotesk', system-ui, sans-serif;
-    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  }
-
   * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  html {
-    color-scheme: dark;
   }
 
   html, body {
@@ -48,21 +21,12 @@
 
   body {
     min-height: 100vh;
-    font-family: var(--font-body);
-    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #f1f5f9;
     display: flex;
     justify-content: center;
-    background-color: var(--bg-void);
+    background-color: #0f172a;
     position: relative;
-  }
-
-  a { color: inherit; }
-  button { font-family: inherit; cursor: pointer; }
-
-  :focus-visible {
-    outline: 2px solid var(--accent-storm);
-    outline-offset: 3px;
-    border-radius: 4px;
   }
 
   /* Duas camadas de gradiente sobrepostas — quando o clima muda, uma
@@ -76,7 +40,7 @@
     animation: stormFlow 16s ease infinite;
     opacity: 0;
     transition: opacity 1.6s ease;
-    background-image: linear-gradient(-45deg, #05070B, #0B111A, #121B29, #1a2436, #05070B);
+    background-image: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81, #0f172a);
   }
 
   .bg-gradient.active {
@@ -124,14 +88,14 @@
   }
 
   body::before {
-    background: var(--accent-violet);
+    background: #4338ca;
     top: -15%;
     left: -25%;
     animation: driftOne 13s ease-in-out infinite alternate;
   }
 
   body::after {
-    background: #1a2436;
+    background: #334155;
     bottom: -15%;
     right: -20%;
     animation: driftTwo 15s ease-in-out infinite alternate;
@@ -1103,7 +1067,7 @@
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: #05070B;
+    color: #0f172a;
     background: #ffffff;
     padding: 0.1rem 0.4rem;
     border-radius: 6px;
@@ -1494,7 +1458,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(-45deg, #05070B, #1e1b4b, #1e293b, #312e81);
+    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81);
     background-size: 400% 400%;
     animation: stormFlow 8s ease infinite;
     transition: opacity 0.6s ease, visibility 0.6s ease;
@@ -1570,7 +1534,7 @@
     background: linear-gradient(90deg, #f472b6, #facc15, #38bdf8, #f472b6);
     background-size: 300% 300%;
     animation: partyGradient 4s ease infinite;
-    color: #05070B;
+    color: #0f172a;
     font-weight: 800;
     font-size: 0.95rem;
   }
@@ -1600,6 +1564,27 @@
 
   @keyframes confettiFall {
     to { transform: translateY(115vh) rotate(360deg); }
+  }
+
+  /* Show de fogos — explosões pontuais, só no dia configurado */
+  .firework-burst {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .firework-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    box-shadow: 0 0 6px currentColor;
+    animation: fireworkExplode 1.1s ease-out forwards;
+  }
+
+  @keyframes fireworkExplode {
+    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
   }
 
 </style>
@@ -1871,10 +1856,11 @@
     // ================================================================
     window.CITY_CELEBRATION = {
       enabled: true,
-      city: 'Iguape',        // <- troque para o nome exato da sua cidade
+      city: 'Cananéia',       // <- nome exato da cidade (detectado no seu teste)
       state: 'SP',           // <- sigla do estado
-      startDate: '08-15',    // <- início da comemoração (MM-DD)
-      endDate: '08-17'       // <- fim da comemoração (MM-DD)
+      startDate: '08-12',    // <- início da comemoração (MM-DD)
+      endDate: '08-16',      // <- fim da comemoração (MM-DD)
+      fireworksDate: '08-15' // <- dia do show de fogos (dentro do período acima)
     };
 
     // Fecha a tela de abertura em 3D depois que ela já apareceu.
@@ -1948,7 +1934,7 @@
         String(now.getDate()).padStart(2, '0');
       if (mmdd < cfg.startDate || mmdd > cfg.endDate) return;
 
-      activatePartyMode(city);
+      activatePartyMode(city, mmdd === cfg.fireworksDate);
     }
 
     // Mostra/esconde o foguinho animado do lado da temperatura quando
@@ -1980,30 +1966,78 @@
       active.classList.remove('active');
     }
 
-    function activatePartyMode(city) {
-      if (document.body.classList.contains('party-mode')) return; // já ativo
-      document.body.classList.add('party-mode');
+    function activatePartyMode(city, isFireworksDay) {
+      if (!document.body.classList.contains('party-mode')) {
+        document.body.classList.add('party-mode');
 
-      const banner = document.getElementById('partyBanner');
-      if (banner) {
-        banner.style.display = 'block';
-        banner.textContent = '🎉 Feliz Aniversário, ' + city + '! 🎉';
-      }
+        const banner = document.getElementById('partyBanner');
+        if (banner) {
+          banner.style.display = 'block';
+          banner.textContent = isFireworksDay
+            ? '🎆 Hoje é o grande dia! Feliz Aniversário, ' + city + '! 🎆'
+            : '🎉 Feliz Aniversário, ' + city + '! 🎉';
+        }
 
-      const confettiLayer = document.getElementById('confettiLayer');
-      if (confettiLayer) {
-        const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
-        const total = 40;
-        for (let i = 0; i < total; i++) {
-          const piece = document.createElement('span');
-          piece.style.left = Math.random() * 100 + '%';
-          piece.style.background = colors[i % colors.length];
-          piece.style.animationDuration = (3 + Math.random() * 2.5) + 's';
-          piece.style.animationDelay = Math.random() * 4 + 's';
-          piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-          confettiLayer.appendChild(piece);
+        const confettiLayer = document.getElementById('confettiLayer');
+        if (confettiLayer) {
+          const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
+          const total = 40;
+          for (let i = 0; i < total; i++) {
+            const piece = document.createElement('span');
+            piece.style.left = Math.random() * 100 + '%';
+            piece.style.background = colors[i % colors.length];
+            piece.style.animationDuration = (3 + Math.random() * 2.5) + 's';
+            piece.style.animationDelay = Math.random() * 4 + 's';
+            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            confettiLayer.appendChild(piece);
+          }
         }
       }
+
+      // No dia marcado como "fireworksDate", além do confete, liga
+      // o show de fogos de verdade (explosões periódicas na tela).
+      if (isFireworksDay) startFireworksShow();
+    }
+
+    // Show de fogos — cria uma explosão de partículas em um ponto
+    // aleatório da tela, repetindo em intervalos, só no dia configurado.
+    function launchFirework() {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+
+      const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc', '#f87171', '#ffffff'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const x = 15 + Math.random() * 70; // % da largura
+      const y = 10 + Math.random() * 45; // % da altura (parte de cima da tela)
+
+      const burst = document.createElement('div');
+      burst.className = 'firework-burst';
+      burst.style.left = x + '%';
+      burst.style.top = y + '%';
+
+      const total = 16;
+      for (let i = 0; i < total; i++) {
+        const angle = (Math.PI * 2 * i) / total;
+        const distance = 40 + Math.random() * 40;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        const particle = document.createElement('span');
+        particle.className = 'firework-particle';
+        particle.style.background = color;
+        particle.style.setProperty('--dx', dx + 'px');
+        particle.style.setProperty('--dy', dy + 'px');
+        burst.appendChild(particle);
+      }
+
+      layer.appendChild(burst);
+      setTimeout(function () { burst.remove(); }, 1300);
+    }
+
+    function startFireworksShow() {
+      if (window.fireworksInterval) return;
+      launchFirework();
+      window.fireworksInterval = setInterval(launchFirework, 1100);
     }
 
     // Relógio ao vivo + marcador "Agora" na linha do tempo,
