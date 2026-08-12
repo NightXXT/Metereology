@@ -1923,11 +1923,21 @@
     // Verifica se a cidade/estado detectados batem com a comemoração
     // configurada e se a data de hoje está dentro do período. Se sim,
     // liga o modo festa (fundo colorido, confete e faixa de aniversário).
+    // Tira acentos pra comparar nomes de cidade sem depender de a fonte
+    // devolver "Cananéia" ou "Cananeia" — evita falha silenciosa por acento.
+    function normalizeCityName(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+    }
+
     function checkCelebrationMode(city, state) {
       const cfg = window.CITY_CELEBRATION;
       if (!cfg || !cfg.enabled || !city || !state) return;
-      if (city.toLowerCase() !== cfg.city.toLowerCase()) return;
-      if (state.toUpperCase() !== cfg.state.toUpperCase()) return;
+      if (normalizeCityName(city) !== normalizeCityName(cfg.city)) return;
+      if (state.toUpperCase().trim() !== cfg.state.toUpperCase().trim()) return;
 
       const now = new Date();
       const mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' +
