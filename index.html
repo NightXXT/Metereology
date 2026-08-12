@@ -211,6 +211,37 @@
     animation: pulse-dot 2.2s ease-in-out infinite;
   }
 
+  /* Selo de aniversário da cidade — só aparece quando configurado
+     abaixo, no mesmo padrão visual do eyebrow (mono + pontinho),
+     mas em âmbar (a cor de aviso oficial já usada na página). */
+  .city-badge{
+    display:none;
+    align-items:center; gap:9px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-alert);
+    background: rgba(255,176,32,0.08);
+    border: 1px solid rgba(255,176,32,0.25);
+    border-radius: 100px;
+    padding: 6px 13px 6px 11px;
+    margin-bottom: 14px;
+    width: fit-content;
+    opacity:0;
+    transform: translateY(8px);
+  }
+  body.is-ready .city-badge.is-active{
+    display: inline-flex;
+    animation: rise 0.7s var(--ease-out) 0.1s forwards;
+  }
+  .city-badge::before{
+    content:'';
+    width:6px; height:6px; border-radius:50%;
+    background: var(--accent-alert);
+    box-shadow: 0 0 12px 2px var(--accent-alert);
+    animation: pulse-dot 2.2s ease-in-out infinite;
+  }
+
   .hero h1{
     font-family: var(--font-display);
     font-weight:700;
@@ -436,6 +467,9 @@
   <div class="hero__inner">
 
     <div class="hero__text">
+      <div class="city-badge" id="cityBadge">
+        <span id="cityBadgeText">Cananéia completa 495 anos</span>
+      </div>
       <p class="eyebrow">Estação oficial INMET · tempo real</p>
       <h1>Meteoro<span class="accent">logy</span></h1>
       <p class="hero__subtitle">Dado oficial do INMET, sem intermediário — o que decide se você sai pro mar hoje.</p>
@@ -513,6 +547,32 @@
   "use strict";
 
   var stageParallaxEnabled = false;
+
+  /* ============================================================
+     Selo de aniversário da cidade — mesmo período configurado no
+     app de clima (clima.html). Edite as datas abaixo se mudar.
+     ============================================================ */
+  (function(){
+    var CITY_ANNIVERSARY = {
+      enabled: true,
+      text: 'Cananéia completa 495 anos',
+      startDate: '08-12', // MM-DD
+      endDate: '08-16'    // MM-DD
+    };
+
+    if (!CITY_ANNIVERSARY.enabled) return;
+
+    var now = new Date();
+    var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+
+    if (mmdd < CITY_ANNIVERSARY.startDate || mmdd > CITY_ANNIVERSARY.endDate) return;
+
+    var badge = document.getElementById('cityBadge');
+    var badgeText = document.getElementById('cityBadgeText');
+    if (badgeText) badgeText.textContent = CITY_ANNIVERSARY.text;
+    if (badge) badge.classList.add('is-active');
+  })();
 
   /* ============================================================
      Boot — sequência de abertura orquestrada.
