@@ -339,7 +339,7 @@
       max-width: min(1280px, 90vw);
       padding-top: 4vh;
       display: grid;
-      grid-template-columns: minmax(320px, 460px) 1fr;
+      grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
       grid-template-areas:
         "header   header"
         "main     forecast"
@@ -347,6 +347,14 @@
       column-gap: 2rem;
       row-gap: 0;
       align-items: start;
+    }
+
+    /* Itens de grid têm largura mínima "automática" (baseada no
+       conteúdo) por padrão — um texto longo sem quebra (como o do
+       banner de aniversário) pode estourar a coluna e criar uma
+       segunda barra de rolagem. Isso zera essa largura mínima. */
+    .container > * {
+      min-width: 0;
     }
 
     header {
@@ -1736,7 +1744,7 @@
         </div>
         <div class="track-labels">
           <span>06h</span>
-          <span>21h</span>
+          <span>24h</span>
         </div>
       </div>
 
@@ -1800,6 +1808,16 @@
             <span class="drip"></span>
           </div>
           <div class="hour-temp">18°</div>
+        </div>
+        <div class="hour-pill">
+          <div class="hour-time">23h</div>
+          <div class="mini-icon rain" style="--delay: -1.3s;">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
+            </svg>
+            <span class="drip"></span>
+          </div>
+          <div class="hour-temp">17°</div>
         </div>
       </div>
 
@@ -2043,7 +2061,7 @@
       const clockEl = document.getElementById('liveClock');
       const markerEl = document.getElementById('nowMarker');
       const scaleStart = 6;  // início da linha do tempo (06h)
-      const scaleEnd = 21;   // fim da linha do tempo (21h)
+      const scaleEnd = 24;   // fim da linha do tempo (meia-noite)
 
       function updateClock() {
         const now = new Date();
@@ -2297,6 +2315,7 @@
             if (!c) return;
 
             const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+            const drizzleCodes = [51, 53, 55, 56, 57];
             const thunderCodes = [95, 96, 99];
             const snowCodes = [71, 73, 75, 77, 85, 86];
             const clearCodes = [0, 1];
@@ -2312,6 +2331,10 @@
             // Só tem raio de verdade em código de tempestade (95/96/99) —
             // chuva comum (chuvisco, pancada) não acende o raio.
             const isThunderNow = isRainingNow && thunderCodes.indexOf(c.weather_code) !== -1;
+            // Garoa (chuvisco) é mais fraca que chuva de verdade — código
+            // específico e pouca precipitação acumulada (< 0.5mm).
+            const isDrizzleNow = isRainingNow && !isThunderNow &&
+              drizzleCodes.indexOf(c.weather_code) !== -1 && precipNow < 0.5;
 
             let isClearNow, isCloudyNow;
             if (!isRainingNow && !isSnowingNow && cloudCover != null) {
@@ -2344,7 +2367,8 @@
             toggleHeatIcon(c.temperature_2m);
 
             let condText = 'Sem chuva no momento';
-            if (isRainingNow) condText = 'Chuva no momento';
+            if (isDrizzleNow) condText = 'Garoa no momento';
+            else if (isRainingNow) condText = 'Chuva no momento';
             else if (isCloudyNow) condText = cloudCover != null ? ('Nublado (' + Math.round(cloudCover) + '% de nuvens)') : 'Tempo nublado';
             else if (cloudCover != null) condText = 'Céu limpo (' + Math.round(cloudCover) + '% de nuvens)';
 
@@ -2423,6 +2447,30 @@
                 '</g></svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Tempestade';
+            } else if (isDrizzleNow) {
+              badge.classList.add('rain-mild');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M6 14a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+                '</svg><span>Garoa</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="cloudGradD" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>' +
+                '</linearGradient></defs>' +
+                '<g class="cloud-float">' +
+                '<path d="M28 56c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 26 84 33 84 42c0 9-7 16-16 16H28z" ' +
+                'fill="url(#cloudGradD)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+                '</g>' +
+                '<g stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.85">' +
+                '<path class="rain-line" d="M32 64v8" style="animation-delay:0s"/>' +
+                '<path class="rain-line" d="M46 68v8" style="animation-delay:0.25s"/>' +
+                '<path class="rain-line" d="M60 64v8" style="animation-delay:0.5s"/>' +
+                '<path class="rain-line" d="M72 70v8" style="animation-delay:0.75s"/>' +
+                '</g></svg>';
+
+              if (nowLabel) nowLabel.textContent = 'Agora · Garoa';
             } else if (isRainingNow) {
               badge.classList.add('rain-mild');
               badge.innerHTML =
@@ -2750,7 +2798,7 @@
 
         const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
         const clearCodes = [0, 1];
-        const scaleStart = 6, scaleEnd = 21;
+        const scaleStart = 6, scaleEnd = 24;
 
         function kindOf(code) {
           if (rainCodes.indexOf(code) !== -1) return 'rain';
@@ -2789,7 +2837,7 @@
             const temps = h.temperature_2m.slice(0, 24);
 
             // ---- Pílulas de horário (algumas horas do dia) ----
-            const pillHours = [9, 11, 13, 15, 18, 21];
+            const pillHours = [9, 11, 13, 15, 18, 21, 23];
             const scroll = document.getElementById('hourScroll');
             if (scroll) {
               scroll.innerHTML = '';
