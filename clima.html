@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<title>nightX Clima</title>
+<title>Meteorology — Clima</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE4IiB5MT0iMTgiIHgyPSI4MiIgeTI9IjgyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM0NUU4RTAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjN0M2Q0Y2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJjb3JlIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDUlIiBzdG9wLWNvbG9yPSIjNDVFOEUwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzdDNkNGNiIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMDUwNzBCIi8+CgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjM0IiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIwLjU1IiBmaWxsPSJub25lIi8+CiAgPGcgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjgiPgogICAgPHBhdGggZD0iTTUwIDEzdjYiLz4KICAgIDxwYXRoIGQ9Ik01MCA4MXY2Ii8+CiAgICA8cGF0aCBkPSJNMTMgNTBoNiIvPgogICAgPHBhdGggZD0iTTgxIDUwaDYiLz4KICA8L2c+CgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjIzIiBzdHJva2U9IiM0NUU4RTAiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iMTMiIHN0cm9rZT0iIzdDNkNGNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9IjAuNDUiIGZpbGw9Im5vbmUiLz4KCiAgPHBhdGggZD0iTTUwIDUwTDUwIDE4IiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOSIvPgoKICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI2IiBmaWxsPSJ1cmwoI2NvcmUpIi8+Cjwvc3ZnPgo=">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#05070B">
 <style>
   * {
     margin: 0;
@@ -1465,6 +1466,15 @@
     animation: splash3D 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
+  .logo-sweep {
+    transform-origin: 50px 50px;
+    animation: logoSweep 3.2s linear infinite;
+  }
+
+  @keyframes logoSweep {
+    to { transform: rotate(360deg); }
+  }
+
   @keyframes splash3D {
     0%   { transform: rotateY(0deg) rotateX(10deg) scale(0.5); opacity: 0; }
     55%  { transform: rotateY(400deg) rotateX(-6deg) scale(1.08); opacity: 1; }
@@ -1586,18 +1596,46 @@
     <div class="splash-icon-wrap">
       <svg class="splash-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="splashGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#93c5fd"/>
-            <stop offset="100%" stop-color="#60a5fa"/>
+          <linearGradient id="logoGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#45E8E0"/>
+            <stop offset="100%" stop-color="#7C6CF6"/>
           </linearGradient>
+          <radialGradient id="logoCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#45E8E0"/>
+            <stop offset="100%" stop-color="#7C6CF6"/>
+          </radialGradient>
+          <filter id="logoGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
         </defs>
-        <circle cx="38" cy="38" r="16" fill="#fbbf24"/>
-        <path d="M40 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C87 36 94 43 94 52c0 9-7 16-16 16H40z"
-              fill="url(#splashGrad)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+
+        <!-- Anel externo do instrumento, com marcações cardeais -->
+        <circle cx="50" cy="50" r="45" stroke="url(#logoGrad)" stroke-width="1.4" opacity="0.55"/>
+        <g stroke="url(#logoGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.8">
+          <path d="M50 3v7"/>
+          <path d="M50 90v7"/>
+          <path d="M3 50h7"/>
+          <path d="M90 50h7"/>
+        </g>
+
+        <!-- Anéis de varredura (radar/barômetro), abrindo do centro -->
+        <circle cx="50" cy="50" r="32" stroke="#45E8E0" stroke-width="1.1" opacity="0.35"/>
+        <circle cx="50" cy="50" r="19" stroke="#7C6CF6" stroke-width="1.1" opacity="0.45"/>
+
+        <!-- Linha de varredura, como um radar ao vivo -->
+        <path class="logo-sweep" d="M50 50L50 8" stroke="url(#logoGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+
+        <!-- Núcleo -->
+        <circle cx="50" cy="50" r="7.5" fill="url(#logoCore)" filter="url(#logoGlow)"/>
       </svg>
     </div>
-    <div class="splash-title">nightX Clima</div>
-    <div class="splash-sub">Carregando previsão…</div>
+    <div class="splash-title">Meteorology</div>
+    <div class="splash-sub">Sincronizando estação…</div>
   </div>
 
   <div class="lightning-flash"></div>
