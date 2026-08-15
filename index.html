@@ -190,6 +190,36 @@
     width:100%; height:100%;
   }
 
+  /* ============================================================
+     ABERTURA — uma única animação para o hero inteiro, sem
+     loader separado nem cascata de atrasos por elemento.
+     ============================================================ */
+  .nav,
+  .hero__text,
+  .hero__stage{
+    opacity:0;
+    transform: translateY(14px);
+  }
+  body.is-ready .nav,
+  body.is-ready .hero__text,
+  body.is-ready .hero__stage{
+    animation: rise 0.85s var(--ease-out) forwards;
+  }
+
+  .nav{
+    position:relative; z-index:10;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: clamp(18px,3vw,28px) clamp(20px,5vw,56px);
+  }
+
+  .hero__stage{
+    filter: blur(0);
+  }
+  #storm-canvas{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+  }
+
   .eyebrow{
     display:inline-flex; align-items:center; gap:10px;
     font-family: var(--font-mono);
@@ -197,11 +227,6 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--accent-storm);
-    opacity:0;
-    transform: translateY(8px);
-  }
-  body.is-ready .eyebrow{
-    animation: rise 0.7s var(--ease-out) 0.05s forwards;
   }
   .eyebrow::before{
     content:'';
@@ -227,12 +252,9 @@
     padding: 6px 13px 6px 11px;
     margin-bottom: 14px;
     width: fit-content;
-    opacity:0;
-    transform: translateY(8px);
   }
-  body.is-ready .city-badge.is-active{
+  .city-badge.is-active{
     display: inline-flex;
-    animation: rise 0.7s var(--ease-out) 0.1s forwards;
   }
   .city-badge::before{
     content:'';
@@ -249,11 +271,6 @@
     letter-spacing: -0.02em;
     font-size: clamp(2.9rem, 11vw, 5.2rem);
     margin-top: 14px;
-    opacity:0;
-    transform: translateY(14px);
-  }
-  body.is-ready .hero h1{
-    animation: rise 0.8s var(--ease-out) 0.16s forwards;
   }
   .hero h1 .accent{
     background: linear-gradient(100deg, var(--accent-storm), #8fF3ee 55%, var(--accent-violet));
@@ -268,21 +285,11 @@
     font-size: clamp(1.02rem, 2.4vw, 1.2rem);
     line-height: 1.5;
     color: var(--text-secondary);
-    opacity:0;
-    transform: translateY(12px);
-  }
-  body.is-ready .hero__subtitle{
-    animation: rise 0.8s var(--ease-out) 0.28s forwards;
   }
 
   .hero__actions{
     margin-top: 34px;
     display:flex; flex-direction:column; align-items:flex-start; gap:16px;
-    opacity:0;
-    transform: translateY(12px);
-  }
-  body.is-ready .hero__actions{
-    animation: rise 0.8s var(--ease-out) 0.4s forwards;
   }
 
   .cta{
@@ -556,8 +563,10 @@
     var CITY_ANNIVERSARY = {
       enabled: true,
       text: 'Cananéia completa 495 anos',
-      startDate: '08-12', // MM-DD
-      endDate: '08-16'    // MM-DD
+      reminder: 'Viva N.S dos Navegantes',
+      startDate: '08-12',    // MM-DD
+      endDate: '08-16',      // MM-DD
+      fireworksDate: '08-15' // MM-DD — dia do show de fogos
     };
 
     if (!CITY_ANNIVERSARY.enabled) return;
@@ -568,11 +577,69 @@
 
     if (mmdd < CITY_ANNIVERSARY.startDate || mmdd > CITY_ANNIVERSARY.endDate) return;
 
+    var isFireworksDay = mmdd === CITY_ANNIVERSARY.fireworksDate;
+
     var badge = document.getElementById('cityBadge');
     var badgeText = document.getElementById('cityBadgeText');
-    if (badgeText) badgeText.textContent = CITY_ANNIVERSARY.text;
+    if (badgeText) {
+      badgeText.textContent = isFireworksDay
+        ? CITY_ANNIVERSARY.text + ' · ' + CITY_ANNIVERSARY.reminder
+        : CITY_ANNIVERSARY.text;
+    }
     if (badge) badge.classList.add('is-active');
+
+    if (isFireworksDay) startLandingFireworks();
   })();
+
+  // Show de fogos leve, no mesmo espírito visual da página (sóbrio,
+  // sem framework extra) — só liga no dia configurado acima.
+  function startLandingFireworks(){
+    var layer = document.createElement('div');
+    layer.id = 'fireworksLayer';
+    layer.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;';
+    document.body.appendChild(layer);
+
+    var colors = ['#45E8E0', '#7C6CF6', '#FFB020', '#ffffff'];
+
+    function launch(){
+      var color = colors[Math.floor(Math.random() * colors.length)];
+      var x = 12 + Math.random() * 76;
+      var y = 8 + Math.random() * 42;
+
+      var burst = document.createElement('div');
+      burst.style.cssText = 'position:absolute;left:' + x + '%;top:' + y + '%;width:0;height:0;';
+
+      var total = 14;
+      for (var i = 0; i < total; i++) {
+        var angle = (Math.PI * 2 * i) / total;
+        var distance = 36 + Math.random() * 34;
+        var dx = Math.cos(angle) * distance;
+        var dy = Math.sin(angle) * distance;
+
+        var p = document.createElement('span');
+        p.style.cssText =
+          'position:absolute;width:3px;height:3px;border-radius:50%;' +
+          'background:' + color + ';box-shadow:0 0 6px ' + color + ';' +
+          'animation:fwkExplode 1.15s ease-out forwards;' +
+          '--dx:' + dx + 'px;--dy:' + dy + 'px;';
+        burst.appendChild(p);
+      }
+
+      layer.appendChild(burst);
+      setTimeout(function(){ burst.remove(); }, 1300);
+    }
+
+    var style = document.createElement('style');
+    style.textContent =
+      '@keyframes fwkExplode{' +
+      '0%{transform:translate(0,0) scale(1);opacity:1;}' +
+      '100%{transform:translate(var(--dx),var(--dy)) scale(0.2);opacity:0;}' +
+      '}';
+    document.head.appendChild(style);
+
+    launch();
+    setInterval(launch, 1300);
+  }
 
   /* ============================================================
      Boot — sequência de abertura orquestrada.
