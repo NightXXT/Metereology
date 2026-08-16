@@ -190,6 +190,15 @@
     width:100%; height:100%;
   }
 
+  #galaxy-stars-canvas{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
   /* ============================================================
      ABERTURA — uma única animação para o hero inteiro, sem
      loader separado nem cascata de atrasos por elemento.
@@ -273,10 +282,20 @@
     margin-top: 14px;
   }
   .hero h1 .accent{
-    background: linear-gradient(100deg, var(--accent-storm), #8fF3ee 55%, var(--accent-violet));
+    background: linear-gradient(100deg,
+      var(--accent-storm), #8fF3ee 35%, var(--accent-violet) 55%,
+      #8fF3ee 75%, var(--accent-storm));
+    background-size: 300% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: accentShift 5s ease-in-out infinite;
+  }
+
+  @keyframes accentShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
 
   .hero__subtitle{
@@ -445,7 +464,7 @@
      ============================================================ */
   @media (prefers-reduced-motion: reduce){
     .boot{ display:none; }
-    .nav, .eyebrow, .hero h1, .hero__subtitle, .hero__actions, .hero__stage{
+    .nav, .eyebrow, .hero h1, .hero__subtitle, .hero__actions, .hero__stage, .hero h1 .accent{
       animation: none !important; opacity:1 !important; transform:none !important; filter:none !important;
     }
     .diff{ transition:none; }
@@ -454,6 +473,8 @@
 </style>
 </head>
 <body>
+
+<canvas id="galaxy-stars-canvas" aria-hidden="true"></canvas>
 
 <div class="boot" id="boot" aria-hidden="true">
   <div class="boot__dot"></div>
@@ -561,7 +582,7 @@
      ============================================================ */
   (function(){
     var CITY_ANNIVERSARY = {
-      enabled: true,
+      enabled: false,         // <- festa encerrada, desligado por enquanto
       text: 'Cananéia completa 495 anos',
       reminder: 'Viva N.S dos Navegantes',
       startDate: '08-12',    // MM-DD
@@ -593,52 +614,140 @@
 
   // Show de fogos leve, no mesmo espírito visual da página (sóbrio,
   // sem framework extra) — só liga no dia configurado acima.
+  // Show de fogos em 3D de verdade, usando o Three.js que a página já
+  // carrega pro núcleo do hero (sem lib nova, sem peso extra). Partículas
+  // reais em WebGL, com gravidade e brilho aditivo — não é CSS.
   function startLandingFireworks(){
-    var layer = document.createElement('div');
-    layer.id = 'fireworksLayer';
-    layer.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;';
-    document.body.appendChild(layer);
+    if (typeof THREE === 'undefined') return; // fallback silencioso se o Three não carregou
+    if (window.__fireworksActive) return;
+    window.__fireworksActive = true;
 
-    var colors = ['#45E8E0', '#7C6CF6', '#FFB020', '#ffffff'];
+    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return; // respeita a preferência de menos movimento
 
-    function launch(){
-      var color = colors[Math.floor(Math.random() * colors.length)];
-      var x = 12 + Math.random() * 76;
-      var y = 8 + Math.random() * 42;
+    var canvas = document.createElement('canvas');
+    canvas.id = 'fireworksCanvas';
+    canvas.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;';
+    document.body.appendChild(canvas);
 
-      var burst = document.createElement('div');
-      burst.style.cssText = 'position:absolute;left:' + x + '%;top:' + y + '%;width:0;height:0;';
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
 
-      var total = 14;
-      for (var i = 0; i < total; i++) {
-        var angle = (Math.PI * 2 * i) / total;
-        var distance = 36 + Math.random() * 34;
-        var dx = Math.cos(angle) * distance;
-        var dy = Math.sin(angle) * distance;
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 30;
 
-        var p = document.createElement('span');
-        p.style.cssText =
-          'position:absolute;width:3px;height:3px;border-radius:50%;' +
-          'background:' + color + ';box-shadow:0 0 6px ' + color + ';' +
-          'animation:fwkExplode 1.15s ease-out forwards;' +
-          '--dx:' + dx + 'px;--dy:' + dy + 'px;';
-        burst.appendChild(p);
-      }
+    function resize(){
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
 
-      layer.appendChild(burst);
-      setTimeout(function(){ burst.remove(); }, 1300);
+    var colors = [0x45E8E0, 0x7C6CF6, 0xFFB020, 0xffffff];
+    var bursts = [];
+    var running = true;
+
+    function viewSizeAtZ(z){
+      var dist = camera.position.z - z;
+      var height = 2 * Math.tan((camera.fov * Math.PI / 180) / 2) * dist;
+      return { width: height * camera.aspect, height: height };
     }
 
-    var style = document.createElement('style');
-    style.textContent =
-      '@keyframes fwkExplode{' +
-      '0%{transform:translate(0,0) scale(1);opacity:1;}' +
-      '100%{transform:translate(var(--dx),var(--dy)) scale(0.2);opacity:0;}' +
-      '}';
-    document.head.appendChild(style);
+    function launch(){
+      if (!running) return;
+      var view = viewSizeAtZ(0);
+      var x = (Math.random() - 0.5) * view.width * 0.7;
+      var y = (Math.random() * 0.35 + 0.08) * view.height;
 
+      var count = 90;
+      var positions = new Float32Array(count * 3);
+      var velocities = [];
+      var color = new THREE.Color(colors[Math.floor(Math.random() * colors.length)]);
+
+      for (var i = 0; i < count; i++) {
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = 0;
+
+        var theta = Math.random() * Math.PI * 2;
+        var phi = Math.acos((Math.random() * 2) - 1);
+        var speed = 6 + Math.random() * 6;
+        velocities.push({
+          x: Math.sin(phi) * Math.cos(theta) * speed,
+          y: Math.sin(phi) * Math.sin(theta) * speed,
+          z: Math.cos(phi) * speed * 0.4
+        });
+      }
+
+      var geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      var material = new THREE.PointsMaterial({
+        color: color,
+        size: 0.35,
+        transparent: true,
+        opacity: 1,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      var points = new THREE.Points(geometry, material);
+      scene.add(points);
+
+      bursts.push({
+        points: points, geometry: geometry, material: material,
+        velocities: velocities, age: 0, maxAge: 1.3
+      });
+    }
+
+    var clock = new THREE.Clock();
+
+    function animate(){
+      if (!window.__fireworksActive) return;
+      requestAnimationFrame(animate);
+      if (!running) return;
+
+      var dt = Math.min(clock.getDelta(), 0.05);
+
+      for (var b = bursts.length - 1; b >= 0; b--) {
+        var burst = bursts[b];
+        burst.age += dt;
+        var t = burst.age / burst.maxAge;
+        var posAttr = burst.geometry.attributes.position;
+
+        for (var i = 0; i < burst.velocities.length; i++) {
+          var v = burst.velocities[i];
+          v.y -= 9.8 * dt; // gravidade
+          posAttr.array[i * 3]     += v.x * dt;
+          posAttr.array[i * 3 + 1] += v.y * dt;
+          posAttr.array[i * 3 + 2] += v.z * dt;
+        }
+        posAttr.needsUpdate = true;
+        burst.material.opacity = Math.max(0, 1 - t);
+
+        if (burst.age >= burst.maxAge) {
+          scene.remove(burst.points);
+          burst.geometry.dispose();
+          burst.material.dispose();
+          bursts.splice(b, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Pausa quando a aba não está visível — economiza bateria/GPU.
+    document.addEventListener('visibilitychange', function(){
+      running = document.visibilityState === 'visible';
+      if (running) clock.getDelta(); // descarta o tempo parado, evita salto
+    });
+
+    clock.start();
+    animate();
     launch();
-    setInterval(launch, 1300);
+    setInterval(launch, 1200);
   }
 
   /* ============================================================
@@ -1093,6 +1202,191 @@
     document.addEventListener('DOMContentLoaded', boot);
   } else {
     boot();
+  }
+})();
+</script>
+
+<script>
+// Estrelas cadentes no fundo — leve (Canvas 2D, sem lib extra), com
+// ajuste de qualidade por aparelho e pausa quando a aba está oculta.
+(function () {
+  const canvas = document.getElementById('galaxy-stars-canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function getQualityMultiplier() {
+    let score = 1;
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 4;
+    const smallViewport = Math.min(window.innerWidth, window.innerHeight) < 480;
+
+    if (cores <= 2) score *= 0.5;
+    else if (cores <= 4) score *= 0.75;
+
+    if (mem <= 2) score *= 0.6;
+    else if (mem <= 4) score *= 0.85;
+
+    if (smallViewport) score *= 0.85;
+
+    return Math.max(0.35, Math.min(1, score));
+  }
+
+  const qualityMultiplier = getQualityMultiplier();
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let stars = [];
+  let shootingStar = null;
+  let nextShootingStarAt = 0;
+  let running = true;
+  let resizeTimeout;
+  let lastTime = 0;
+
+  const MIN_RADIUS = 0.3;
+  const MAX_RADIUS = 1.6;
+
+  function generateStars() {
+    const area = width * height;
+    const baseCount = Math.min(260, Math.max(120, Math.round(area / 6000)));
+    const count = Math.max(40, Math.round(baseCount * qualityMultiplier));
+
+    stars = Array.from({ length: count }, () => {
+      const radius = Math.random() * (MAX_RADIUS - MIN_RADIUS) + MIN_RADIUS;
+      const sizeRatio = (radius - MIN_RADIUS) / (MAX_RADIUS - MIN_RADIUS);
+      const riseSpeed = (2 + sizeRatio * 6) / 1000;
+
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius,
+        riseSpeed,
+        baseAlpha: Math.random() * 0.5 + 0.4,
+        twinkles: Math.random() < 0.65,
+        twinkleSpeed: Math.random() * 0.002 + 0.0006,
+        twinklePhase: Math.random() * Math.PI * 2,
+        violet: Math.random() < 0.15,
+      };
+    });
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    generateStars();
+  }
+
+  function scheduleShootingStar(now) {
+    nextShootingStarAt = now + 9000 + Math.random() * 13000;
+  }
+
+  function maybeSpawnShootingStar(now) {
+    if (shootingStar || now < nextShootingStarAt) return;
+
+    const startX = Math.random() * width * 0.6 + width * 0.2;
+    const startY = Math.random() * height * 0.25;
+    const angle = Math.PI / 4 + (Math.random() * 0.3 - 0.15);
+
+    shootingStar = {
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * 9,
+      vy: Math.sin(angle) * 9,
+      life: 0,
+      maxLife: 40 + Math.random() * 20,
+    };
+  }
+
+  function drawShootingStar(now) {
+    maybeSpawnShootingStar(now);
+    if (!shootingStar) return;
+
+    const s = shootingStar;
+    s.x += s.vx;
+    s.y += s.vy;
+    s.life += 1;
+
+    const fade = Math.max(0, 1 - s.life / s.maxLife);
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(69, 232, 224, ${fade})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.vx * 6, s.y - s.vy * 6);
+    ctx.stroke();
+    ctx.restore();
+
+    if (s.life >= s.maxLife || s.x > width + 50 || s.y > height + 50) {
+      shootingStar = null;
+      scheduleShootingStar(now);
+    }
+  }
+
+  function draw(now, dt) {
+    ctx.clearRect(0, 0, width, height);
+
+    for (const star of stars) {
+      let alpha = star.baseAlpha;
+      if (star.twinkles) {
+        const twinkle = Math.sin(now * star.twinkleSpeed + star.twinklePhase) * 0.35 + 0.65;
+        alpha = Math.min(1, star.baseAlpha * twinkle);
+      }
+
+      star.y -= star.riseSpeed * dt;
+      if (star.y < -star.radius * 2) {
+        star.y = height + star.radius * 2;
+        star.x = Math.random() * width;
+      }
+
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      ctx.fillStyle = star.violet ? `rgba(124, 108, 246, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+      ctx.fill();
+    }
+
+    drawShootingStar(now);
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = lastTime ? Math.min(now - lastTime, 100) : 16.7;
+    lastTime = now;
+    draw(now, dt);
+    requestAnimationFrame(loop);
+  }
+
+  function handleVisibility() {
+    running = document.visibilityState === 'visible';
+    if (running && !prefersReducedMotion) {
+      lastTime = 0;
+      requestAnimationFrame(loop);
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(resize, 200);
+  });
+  document.addEventListener('visibilitychange', handleVisibility);
+
+  resize();
+  scheduleShootingStar(performance.now());
+
+  if (prefersReducedMotion) {
+    draw(0, 0);
+  } else {
+    requestAnimationFrame(loop);
   }
 })();
 </script>
