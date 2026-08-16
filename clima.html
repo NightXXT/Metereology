@@ -1538,6 +1538,14 @@
     color: #ffffff;
   }
 
+  .party-banner #partyBannerReminder {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
 
     50%  { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
@@ -1667,6 +1675,7 @@
 
     <div class="party-banner" id="partyBanner">
       <strong id="partyBannerTitle">Parabéns Cananéia pelos seus 495 Anos de história</strong>
+      <span id="partyBannerReminder" style="display: none;"></span>
     </div>
 
     <div class="card card-main reveal" style="animation-delay: 0.1s;">
@@ -1893,7 +1902,7 @@
     // Data no formato 'MM-DD'.
     // ================================================================
     window.CITY_CELEBRATION = {
-      enabled: true,
+      enabled: false,          // <- festa encerrada, desligado por enquanto
       city: 'Cananéia',       // <- nome exato da cidade
       state: 'SP',            // <- sigla do estado
       years: 495,             // <- quantos anos a cidade está completando
@@ -2021,6 +2030,7 @@
 
         const banner = document.getElementById('partyBanner');
         const bannerTitle = document.getElementById('partyBannerTitle');
+        const bannerReminder = document.getElementById('partyBannerReminder');
         const years = window.CITY_CELEBRATION && window.CITY_CELEBRATION.years;
         if (banner) {
           banner.style.display = 'block';
@@ -2028,6 +2038,10 @@
             bannerTitle.textContent = years
               ? 'Parabéns ' + city + ' pelos seus ' + years + ' Anos de história'
               : 'Parabéns, ' + city + '!';
+          }
+          if (bannerReminder && isFireworksDay) {
+            bannerReminder.textContent = '🎆 Viva N.S dos Navegantes 🎆';
+            bannerReminder.style.display = 'block';
           }
         }
 
