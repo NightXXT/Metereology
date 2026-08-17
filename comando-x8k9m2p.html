@@ -221,6 +221,11 @@
               <label for="alert-city">Target Geográfico</label>
               <input type="text" id="alert-city" placeholder="Ex: São Paulo (Vazio = Global)">
             </div>
+
+            <div class="input-group">
+              <label for="alert-audio">Arquivo de Áudio (MP3)</label>
+              <input type="text" id="alert-audio" placeholder="Ex: musica.mp3 (Opcional)">
+            </div>
             
             <div class="input-group">
               <label for="alert-text">Mensagem da Transmissão</label>
@@ -277,6 +282,7 @@
     function emitAlert() {
       var text = document.getElementById('alert-text').value;
       var city = document.getElementById('alert-city').value.trim();
+      var audio = document.getElementById('alert-audio').value.trim();
       var severity = document.querySelector('input[name="severity"]:checked').value;
       
       if (!text.trim()) return alert("O radar não pode disparar uma mensagem vazia.");
@@ -285,6 +291,7 @@
         message: text,
         targetCity: city || "GLOBAL",
         severity: severity,
+        audioUrl: audio,
         timestamp: firebase.database.ServerValue.TIMESTAMP,
         author: firebase.auth().currentUser.displayName || "Comandante"
       };
@@ -293,6 +300,7 @@
       .then(() => {
         alert(city ? `Alerta cravado no satélite para: ${city}` : "Sinal Global transmitido com sucesso!");
         document.getElementById('alert-text').value = '';
+        document.getElementById('alert-audio').value = '';
       })
       .catch((err) => {
         alert("Acesso Negado. Falha na autorização do banco de dados.");

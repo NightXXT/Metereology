@@ -623,6 +623,22 @@
   #global-alert .alert-close { cursor: pointer; opacity: 0.6; margin-left: 20px; transition: opacity 0.2s; }
   #global-alert .alert-close:hover { opacity: 1; }
 
+  .audio-play-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: inherit;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .audio-play-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
   /* Níveis de Severidade */
   #global-alert.sev-green {
     background: rgba(34, 197, 94, 0.15);
@@ -700,8 +716,12 @@
 <div id="global-alert">
   <span class="alert-icon">⚠️</span>
   <span id="global-alert-msg">Carregando alerta...</span>
+  <button id="global-alert-play" class="audio-play-btn" style="display: none;">
+    ▶️ Sintonizar
+  </button>
   <span class="alert-close" onclick="document.getElementById('global-alert').classList.remove('is-active')" aria-label="Fechar alerta">✕</span>
 </div>
+<audio id="global-audio-player" crossorigin="anonymous" style="display:none;"></audio>
 
 <div id="theme-layer" aria-hidden="true"></div>
 <canvas id="galaxy-stars-canvas" aria-hidden="true"></canvas>
@@ -1426,6 +1446,24 @@
     this.renderer.setSize(w, h, false);
   };
 
+  StormCore.prototype.initAudio = function(audioElement) {
+    if (this.audioInitialized) return;
+    this.audioInitialized = true;
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var src = ctx.createMediaElementSource(audioElement);
+      this.analyser = ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      src.connect(this.analyser);
+      this.analyser.connect(ctx.destination);
+      this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+      
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch(e) {
+      console.warn("Audio React init failed:", e);
+    }
+  };
+
   StormCore.prototype.animate = function(){
     var self = this;
     requestAnimationFrame(function(){ self.animate(); });
@@ -1433,16 +1471,36 @@
 
     var dt = Math.min(this.clock.getDelta(), 0.05);
     var t = this.clock.elapsedTime;
+    
+    var audioReact = 0;
+    if (this.analyser && this.freqData) {
+      this.analyser.getByteFrequencyData(this.freqData);
+      var bass = 0;
+      for(var i=0; i<10; i++){ bass += this.freqData[i]; }
+      bass /= 10;
+      audioReact = bass / 255.0; // 0 to 1
+    }
+
     var speed = this.reducedMotion ? 0.12 : 1;
+    var dynSpeed = speed + (audioReact * 2.0);
 
     this.coreMaterial.uniforms.uTime.value = t;
 
-    this.core.rotation.y += dt * 0.09 * speed;
+    this.core.rotation.y += dt * 0.09 * dynSpeed;
     this.core.rotation.x = Math.sin(t * 0.15) * 0.08;
+    
+    var scalePulse = 1.0 + (audioReact * 0.25);
+    this.core.scale.set(scalePulse, scalePulse, scalePulse);
+    this.wire.scale.copy(this.core.scale);
     this.wire.rotation.copy(this.core.rotation);
 
-    this.ringA.rotation.z += dt * 0.16 * speed;
-    this.ringB.rotation.z -= dt * 0.10 * speed;
+    this.ringA.rotation.z += dt * 0.16 * dynSpeed;
+    this.ringB.rotation.z -= dt * 0.10 * dynSpeed;
+    
+    // Pulsação das partículas
+    this.particles.rotation.y += dt * 0.035 * dynSpeed;
+    var pScale = 1.0 + (audioReact * 0.15);
+    this.particles.scale.set(pScale, pScale, pScale);
 
     this.particles.rotation.y += dt * 0.035 * speed;
 
@@ -1463,9 +1521,14 @@
         this.boltProgress += dt / 0.16;
         var flash = Math.max(0, 1 - this.boltProgress);
         this.bolt.material.opacity = flash * 0.9;
-        this.flashLight.intensity = flash * 3.2;
-        if(this.boltProgress >= 1){ this.boltProgress = null; this.flashLight.intensity = 0; }
+        this.flashLight.intensity = flash * 3.2 + (audioReact * 4.0);
+        if(this.boltProgress >= 1){ this.boltProgress = null; this.flashLight.intensity = audioReact * 4.0; }
+      } else {
+        this.flashLight.intensity = audioReact * 4.0;
       }
+    } else {
+      // Se não há relâmpago ativado (ex: tema ensolarado), usa a luz de flash apenas para o áudio react
+      this.flashLight.intensity = audioReact * 3.5;
     }
 
     this.renderer.render(this.scene, this.camera);
@@ -1594,12 +1657,15 @@
     if (firebase.apps.length) {
       var alertBanner = document.getElementById('global-alert');
       var alertMsg = document.getElementById('global-alert-msg');
+      var playBtn = document.getElementById('global-alert-play');
+      var audioPlayer = document.getElementById('global-audio-player');
       
       firebase.database().ref('global_alert').on('value', function(snapshot) {
         var data = snapshot.val();
         if (data && data.message) {
           var target = data.targetCity || "GLOBAL";
           var sev = data.severity || "red";
+          var audioUrl = data.audioUrl || "";
           var myCity = window.globalUserCity || "";
           
           var isGlobal = target === "GLOBAL";
@@ -1613,6 +1679,20 @@
               else if(sev === "yellow") iconEl.innerText = "🟡";
               else iconEl.innerText = "🔴";
             }
+            
+            if (audioUrl) {
+              playBtn.style.display = 'inline-flex';
+              audioPlayer.src = audioUrl;
+              playBtn.onclick = function() {
+                if (window.appCore && window.appCore.initAudio) window.appCore.initAudio(audioPlayer);
+                audioPlayer.play().catch(function(e) { console.log('Audio blocked', e); });
+                playBtn.style.display = 'none';
+              };
+            } else {
+              playBtn.style.display = 'none';
+              audioPlayer.pause();
+            }
+            
             alertBanner.className = 'sev-' + sev + ' is-active';
           } else {
             alertBanner.className = '';

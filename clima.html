@@ -3310,13 +3310,19 @@
         <h3 style="color: #fff; font-size: 0.85rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 4px; text-transform: uppercase;">Transmissão de Emergência</h3>
         <p id="global-alert-text" style="color: #fff; font-size: 0.95rem; line-height: 1.4; margin: 0; font-weight: 500;"></p>
       </div>
+      <button id="global-alert-play" class="audio-play-btn" style="display: none;">
+        ▶️ Sintonizar
+      </button>
     </div>
   </div>
+  <audio id="global-audio-player" crossorigin="anonymous" style="display:none;"></audio>
   <style>
     @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
     #global-alert-banner.sev-green { background: rgba(34, 197, 94, 0.9); border-color: #86efac; box-shadow: 0 4px 30px rgba(34, 197, 94, 0.4); }
     #global-alert-banner.sev-yellow { background: rgba(234, 179, 8, 0.9); border-color: #fde047; box-shadow: 0 4px 30px rgba(234, 179, 8, 0.4); }
     #global-alert-banner.sev-red { background: rgba(239, 68, 68, 0.9); border-color: #fca5a5; box-shadow: 0 4px 30px rgba(239, 68, 68, 0.4); }
+    .audio-play-btn { background: rgba(255, 255, 255, 0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; margin-left: 15px; }
+    .audio-play-btn:hover { background: rgba(255, 255, 255, 0.3); }
   </style>
 
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -3332,10 +3338,13 @@
       var data = snapshot.val();
       var banner = document.getElementById('global-alert-banner');
       var textEl = document.getElementById('global-alert-text');
+      var playBtn = document.getElementById('global-alert-play');
+      var audioPlayer = document.getElementById('global-audio-player');
       
       if (data && data.message) {
         var target = data.targetCity || "GLOBAL";
         var sev = data.severity || "red";
+        var audioUrl = data.audioUrl || "";
         var myCity = (window.currentCity || "") + (window.currentState ? ", " + window.currentState : "");
         
         var isGlobal = target === "GLOBAL";
@@ -3349,6 +3358,19 @@
             else if(sev === "yellow") iconEl.innerText = "🟡";
             else iconEl.innerText = "🔴";
           }
+          
+          if (audioUrl) {
+            playBtn.style.display = 'inline-flex';
+            audioPlayer.src = audioUrl;
+            playBtn.onclick = function() {
+              audioPlayer.play().catch(function(e) { console.log('Audio blocked', e); });
+              playBtn.style.display = 'none';
+            };
+          } else {
+            playBtn.style.display = 'none';
+            audioPlayer.pause();
+          }
+
           banner.className = 'sev-' + sev;
           banner.style.display = 'block';
         } else {
