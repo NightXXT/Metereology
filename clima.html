@@ -3300,5 +3300,61 @@
     );
   </script>
 
+  <!-- ==========================================
+       FIREBASE GLOBAL ALERT SYSTEM (NASA PANEL)
+       ========================================== -->
+  <div id="global-alert-banner" style="display: none; position: fixed; top: 0; left: 0; width: 100%; z-index: 9999; background: rgba(239, 68, 68, 0.9); backdrop-filter: blur(10px); padding: 15px 20px; text-align: center; border-bottom: 2px solid #fca5a5; box-shadow: 0 4px 30px rgba(239, 68, 68, 0.4); animation: slideDown 0.5s ease-out;">
+    <div style="max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 15px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <div style="text-align: left;">
+        <h3 style="color: #fff; font-size: 0.85rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 4px; text-transform: uppercase;">Transmissão de Emergência</h3>
+        <p id="global-alert-text" style="color: #fff; font-size: 0.95rem; line-height: 1.4; margin: 0; font-weight: 500;"></p>
+      </div>
+    </div>
+  </div>
+  <style>
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    function normalizeText(text) {
+      if(!text) return "";
+      return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    firebase.database().ref('global_alert').on('value', function(snapshot) {
+      var data = snapshot.val();
+      var banner = document.getElementById('global-alert-banner');
+      var textEl = document.getElementById('global-alert-text');
+      
+      if (data && data.message) {
+        var target = data.targetCity || "GLOBAL";
+        var myCity = (window.currentCity || "") + (window.currentState ? ", " + window.currentState : "");
+        
+        var isGlobal = target === "GLOBAL";
+        var isMyCity = myCity && normalizeText(myCity).indexOf(normalizeText(target)) !== -1;
+        
+        if (isGlobal || isMyCity) {
+          textEl.innerText = data.message;
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+      } else {
+        banner.style.display = 'none';
+      }
+    });
+  </script>
+
 </body>
 </html>
