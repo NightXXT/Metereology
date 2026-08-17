@@ -3353,10 +3353,19 @@
         if (isGlobal || isMyCity) {
           textEl.innerText = data.message;
           var iconEl = banner.querySelector('.alert-icon');
-          if(iconEl) {
-            if(sev === "green") iconEl.innerText = "🟢";
-            else if(sev === "yellow") iconEl.innerText = "🟡";
-            else iconEl.innerText = "🔴";
+          var titleEl = banner.querySelector('h3');
+          
+          if(iconEl && titleEl) {
+            if(sev === "green") {
+              iconEl.innerText = "🟢";
+              titleEl.innerText = "INFORMATIVO OFICIAL";
+            } else if(sev === "yellow") {
+              iconEl.innerText = "🟡";
+              titleEl.innerText = "ESTADO DE ATENÇÃO";
+            } else {
+              iconEl.innerText = "🔴";
+              titleEl.innerText = "TRANSMISSÃO DE EMERGÊNCIA";
+            }
           }
           
           if (audioUrl) {

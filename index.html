@@ -715,6 +715,7 @@
 <!-- GLOBAL ALERT BANNER -->
 <div id="global-alert">
   <span class="alert-icon">⚠️</span>
+  <span id="global-alert-title" style="font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;"></span>
   <span id="global-alert-msg">Carregando alerta...</span>
   <button id="global-alert-play" class="audio-play-btn" style="display: none;">
     ▶️ Sintonizar
@@ -1657,6 +1658,7 @@
     if (firebase.apps.length) {
       var alertBanner = document.getElementById('global-alert');
       var alertMsg = document.getElementById('global-alert-msg');
+      var alertTitle = document.getElementById('global-alert-title');
       var playBtn = document.getElementById('global-alert-play');
       var audioPlayer = document.getElementById('global-audio-player');
       
@@ -1674,10 +1676,17 @@
           if (isGlobal || isMyCity) {
             alertMsg.innerText = data.message;
             var iconEl = alertBanner.querySelector('.alert-icon');
-            if(iconEl) {
-              if(sev === "green") iconEl.innerText = "🟢";
-              else if(sev === "yellow") iconEl.innerText = "🟡";
-              else iconEl.innerText = "🔴";
+            if(iconEl && alertTitle) {
+              if(sev === "green") {
+                iconEl.innerText = "🟢";
+                alertTitle.innerText = "INFORMATIVO OFICIAL:";
+              } else if(sev === "yellow") {
+                iconEl.innerText = "🟡";
+                alertTitle.innerText = "ESTADO DE ATENÇÃO:";
+              } else {
+                iconEl.innerText = "🔴";
+                alertTitle.innerText = "TRANSMISSÃO DE EMERGÊNCIA:";
+              }
             }
             
             if (audioUrl) {
