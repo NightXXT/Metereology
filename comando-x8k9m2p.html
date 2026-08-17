@@ -282,16 +282,26 @@
     function emitAlert() {
       var text = document.getElementById('alert-text').value;
       var city = document.getElementById('alert-city').value.trim();
-      var audio = document.getElementById('alert-audio').value.trim();
+      var rawAudio = document.getElementById('alert-audio').value.trim();
       var severity = document.querySelector('input[name="severity"]:checked').value;
       
       if (!text.trim()) return alert("O radar não pode disparar uma mensagem vazia.");
+      
+      var finalAudio = rawAudio;
+      if (rawAudio) {
+        if (!rawAudio.startsWith('http')) {
+          if (!rawAudio.startsWith('musicas/')) {
+            rawAudio = 'musicas/' + rawAudio;
+          }
+          finalAudio = 'https://metereology.vercel.app/' + rawAudio;
+        }
+      }
       
       var alertData = {
         message: text,
         targetCity: city || "GLOBAL",
         severity: severity,
-        audioUrl: audio,
+        audioUrl: finalAudio,
         timestamp: firebase.database.ServerValue.TIMESTAMP,
         author: firebase.auth().currentUser.displayName || "Comandante"
       };
