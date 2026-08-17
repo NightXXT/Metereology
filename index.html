@@ -609,21 +609,36 @@
      ============================================================ */
   #global-alert {
     position: fixed; top: 0; left: 0; right: 0;
-    background: rgba(220, 38, 38, 0.15); /* Tailwind red-600 com transparência */
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(220, 38, 38, 0.3);
-    color: #fef2f2;
+    border-bottom: 1px solid rgba(220, 38, 38, 0.3); /* fallback */
     padding: 16px 20px;
     display: flex; align-items: center; justify-content: center; gap: 12px;
     font-family: var(--font-body); font-weight: 500; font-size: 0.95rem;
     z-index: 9999;
     transform: translateY(-100%);
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s, border-color 0.4s;
   }
   #global-alert.is-active { transform: translateY(0); }
   #global-alert .alert-icon { font-size: 1.2rem; }
   #global-alert .alert-close { cursor: pointer; opacity: 0.6; margin-left: 20px; transition: opacity 0.2s; }
   #global-alert .alert-close:hover { opacity: 1; }
+
+  /* Níveis de Severidade */
+  #global-alert.sev-green {
+    background: rgba(34, 197, 94, 0.15);
+    border-bottom-color: rgba(34, 197, 94, 0.4);
+    color: #f0fdf4;
+  }
+  #global-alert.sev-yellow {
+    background: rgba(234, 179, 8, 0.15);
+    border-bottom-color: rgba(234, 179, 8, 0.4);
+    color: #fefce8;
+  }
+  #global-alert.sev-red {
+    background: rgba(220, 38, 38, 0.15);
+    border-bottom-color: rgba(220, 38, 38, 0.4);
+    color: #fef2f2;
+  }
 
   @media (min-width: 900px){
     .hero__inner{
@@ -708,14 +723,12 @@
      ============================================================ -->
 <header class="hero">
   <div class="hero__inner">
-
-    <div class="hero__text">
-      <div class="city-badge" id="cityBadge">
-        <span id="cityBadgeText">Cananéia completa 495 anos</span>
+    <div class="hero__col hero__col--text">
+      <div class="header">
+        <div id="user-location" style="display:inline-block; padding: 6px 12px; background: rgba(255,255,255,0.03); border-radius: 20px; font-size: 0.75rem; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); color: var(--subtext); backdrop-filter: blur(8px); text-transform: uppercase; letter-spacing: 1px;">📍 Calibrando satélite...</div>
+        <h1>Meteoro<span class="accent">logy</span></h1>
+        <p class="hero__subtitle">Dado oficial do INMET, sem intermediário — o que decide se você sai pro mar hoje.</p>
       </div>
-      <p class="eyebrow">Estação oficial INMET · tempo real</p>
-      <h1>Meteoro<span class="accent">logy</span></h1>
-      <p class="hero__subtitle">Dado oficial do INMET, sem intermediário — o que decide se você sai pro mar hoje.</p>
 
       <div class="hero__actions">
         <a href="clima.html" class="cta" id="cta-primary">
@@ -1464,8 +1477,27 @@
   function fetchWeatherTheme(callback) {    
     var lat = localStorage.getItem('lastLat');
     var lon = localStorage.getItem('lastLon');
+    window.globalUserCity = ""; // Variável global para o filtro de alertas
+    
+    function updateCityUI(cityStr) {
+      var el = document.getElementById('user-location');
+      if(el) el.innerText = "📍 " + cityStr;
+      window.globalUserCity = cityStr;
+    }
+
+    function reverseGeocode(lat, lon) {
+      var url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=pt';
+      fetch(url).then(r => r.json()).then(data => {
+        var city = data.city || data.locality || "Desconhecido";
+        var state = data.principalSubdivision || "";
+        updateCityUI(city + (state ? ", " + state : ""));
+      }).catch(e => {
+        updateCityUI("Localização Desconhecida");
+      });
+    }
     
     function go(lat, lon) {
+      reverseGeocode(lat, lon);
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=weather_code,is_day&timezone=auto';
       fetch(url).then(function(r){ return r.json(); }).then(function(d){
         if(!d || !d.current) return callback('night');
@@ -1553,6 +1585,11 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+  function normalizeText(text) {
+    if(!text) return "";
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     if (firebase.apps.length) {
       var alertBanner = document.getElementById('global-alert');
@@ -1561,10 +1598,27 @@
       firebase.database().ref('global_alert').on('value', function(snapshot) {
         var data = snapshot.val();
         if (data && data.message) {
-          alertMsg.innerText = data.message;
-          alertBanner.classList.add('is-active');
+          var target = data.targetCity || "GLOBAL";
+          var sev = data.severity || "red";
+          var myCity = window.globalUserCity || "";
+          
+          var isGlobal = target === "GLOBAL";
+          var isMyCity = myCity && normalizeText(myCity).indexOf(normalizeText(target)) !== -1;
+          
+          if (isGlobal || isMyCity) {
+            alertMsg.innerText = data.message;
+            var iconEl = alertBanner.querySelector('.alert-icon');
+            if(iconEl) {
+              if(sev === "green") iconEl.innerText = "🟢";
+              else if(sev === "yellow") iconEl.innerText = "🟡";
+              else iconEl.innerText = "🔴";
+            }
+            alertBanner.className = 'sev-' + sev + ' is-active';
+          } else {
+            alertBanner.className = '';
+          }
         } else {
-          alertBanner.classList.remove('is-active');
+          alertBanner.className = '';
         }
       });
     }

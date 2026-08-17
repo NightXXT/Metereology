@@ -108,6 +108,32 @@
     }
     .btn-clear:hover { background: rgba(239, 68, 68, 0.1); }
     
+    /* Níveis de Severidade (Radio Buttons) */
+    .severity-selector {
+      display: flex; gap: 10px; margin-bottom: 20px;
+    }
+    .severity-option {
+      flex: 1; position: relative;
+    }
+    .severity-option input {
+      display: none;
+    }
+    .severity-label {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.4); cursor: pointer; transition: 0.3s;
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--subtext);
+    }
+    .sev-green input:checked + .severity-label {
+      background: rgba(34, 197, 94, 0.2); border-color: #4ade80; color: #4ade80; box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+    }
+    .sev-yellow input:checked + .severity-label {
+      background: rgba(234, 179, 8, 0.2); border-color: #fde047; color: #fde047; box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
+    }
+    .sev-red input:checked + .severity-label {
+      background: rgba(239, 68, 68, 0.2); border-color: #fca5a5; color: #fca5a5; box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+    }
+
     @media (max-width: 1024px) {
       .grid { grid-template-columns: 1fr; }
     }
@@ -172,17 +198,36 @@
         <div class="alert-section">
           <h2 class="module-title">⚠️ Emissor de Broadcast</h2>
           <div class="alert-module">
+            
+            <div class="input-group">
+              <label>Nível de Severidade</label>
+              <div class="severity-selector">
+                <div class="severity-option sev-green">
+                  <input type="radio" id="sev-info" name="severity" value="green">
+                  <label for="sev-info" class="severity-label">🟢 Info</label>
+                </div>
+                <div class="severity-option sev-yellow">
+                  <input type="radio" id="sev-warning" name="severity" value="yellow">
+                  <label for="sev-warning" class="severity-label">🟡 Alerta</label>
+                </div>
+                <div class="severity-option sev-red">
+                  <input type="radio" id="sev-critical" name="severity" value="red" checked>
+                  <label for="sev-critical" class="severity-label">🔴 Crítico</label>
+                </div>
+              </div>
+            </div>
+
             <div class="input-group">
               <label for="alert-city">Target Geográfico</label>
               <input type="text" id="alert-city" placeholder="Ex: São Paulo (Vazio = Global)">
             </div>
             
             <div class="input-group">
-              <label for="alert-text">Mensagem de Emergência</label>
-              <textarea id="alert-text" placeholder="Transmissão oficial do INMET. Digite o aviso..."></textarea>
+              <label for="alert-text">Mensagem da Transmissão</label>
+              <textarea id="alert-text" placeholder="Transmissão oficial. Digite o aviso..."></textarea>
             </div>
             
-            <button class="btn-emit" onclick="emitAlert()">Disparar Alerta</button>
+            <button class="btn-emit" onclick="emitAlert()">Disparar Transmissão</button>
             <button class="btn-clear" onclick="clearAlert()">Neutralizar Alerta Ativo</button>
           </div>
         </div>
@@ -232,11 +277,14 @@
     function emitAlert() {
       var text = document.getElementById('alert-text').value;
       var city = document.getElementById('alert-city').value.trim();
+      var severity = document.querySelector('input[name="severity"]:checked').value;
+      
       if (!text.trim()) return alert("O radar não pode disparar uma mensagem vazia.");
       
       var alertData = {
         message: text,
         targetCity: city || "GLOBAL",
+        severity: severity,
         timestamp: firebase.database.ServerValue.TIMESTAMP,
         author: firebase.auth().currentUser.displayName || "Comandante"
       };
