@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Central | Meteorology</title>
+  
+  <style>
+    /* Premium Glassmorphism Admin UI */
+    :root {
+      --bg: #05070B;
+      --surface: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.1);
+      --accent: #45E8E0;
+      --text: #EEF3FA;
+      --subtext: #94a3b8;
+    }
+    body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      padding: 40px; border-radius: 16px;
+      width: 100%; max-width: 450px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    h1 { font-weight: 600; margin-bottom: 8px; font-size: 1.5rem; }
+    p { color: var(--subtext); margin-bottom: 30px; font-size: 0.95rem; }
+    
+    .btn {
+      background: var(--accent); color: #000;
+      border: none; padding: 14px 24px; border-radius: 8px;
+      font-weight: 600; font-size: 0.95rem; cursor: pointer; width: 100%;
+      transition: all 0.2s;
+    }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .btn-github { background: #333; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-github:hover { background: #444; }
+    
+    .input-group { text-align: left; margin-bottom: 20px; }
+    label { display: block; font-size: 0.85rem; color: var(--subtext); margin-bottom: 8px; }
+    textarea {
+      width: 100%; padding: 14px; border-radius: 8px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      color: var(--text); font-family: 'Inter', sans-serif; resize: vertical; min-height: 100px;
+      box-sizing: border-box; line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    
+    #dashboard { display: none; }
+    
+    .owner-info {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-bottom: 30px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .owner-info img { width: 36px; height: 36px; border-radius: 50%; }
+    
+    .logout { font-size: 0.8rem; color: var(--subtext); cursor: pointer; margin-top: 20px; display: inline-block; text-decoration: underline; }
+    .logout:hover { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+  <!-- Tela de Login -->
+  <div class="panel" id="login-panel">
+    <h1>Controle Central</h1>
+    <p>Acesso restrito. Efetue login para emitir avisos globais.</p>
+    <button class="btn btn-github" onclick="loginWithGitHub()">
+      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      Autenticar com GitHub
+    </button>
+  </div>
+
+  <!-- Tela do Painel -->
+  <div class="panel" id="dashboard">
+    <div class="owner-info">
+      <img id="user-avatar" src="" alt="Avatar">
+      <div>
+        <div id="user-name" style="font-weight: 600; font-size: 0.9rem;">Carregando...</div>
+        <div style="font-size: 0.75rem; color: var(--accent);">Administrador Autorizado</div>
+      </div>
+    </div>
+    
+    <div class="input-group">
+      <label for="alert-text">Mensagem do Alerta em Tempo Real</label>
+      <textarea id="alert-text" placeholder="Ex: ⚠️ Risco de tempestade severa nas próximas 2 horas. Evitem sair para o mar."></textarea>
+    </div>
+    
+    <button class="btn" onclick="emitAlert()">📡 Emitir Alerta Global</button>
+    
+    <button class="btn" onclick="clearAlert()" style="background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 12px;">Limpar Alerta Ativo</button>
+    
+    <br><span class="logout" onclick="logout()">Sair da Conta</span>
+  </div>
+
+  <!-- Scripts do Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  
+  <!-- Configuração Central -->
+  <script src="firebase-config.js"></script>
+  
+  <script>
+    const loginPanel = document.getElementById('login-panel');
+    const dashboard = document.getElementById('dashboard');
+    
+    // Observador de Autenticação
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (user) {
+        // Usuário logado
+        loginPanel.style.display = 'none';
+        dashboard.style.display = 'block';
+        document.getElementById('user-avatar').src = user.photoURL || 'https://github.com/github.png';
+        document.getElementById('user-name').innerText = user.displayName || user.email;
+      } else {
+        // Usuário deslogado
+        loginPanel.style.display = 'block';
+        dashboard.style.display = 'none';
+      }
+    });
+
+    // Função de Login (GitHub)
+    function loginWithGitHub() {
+      if (!firebase.apps.length) return alert("Configure o arquivo firebase-config.js primeiro!");
+      var provider = new firebase.auth.GithubAuthProvider();
+      firebase.auth().signInWithPopup(provider).catch(function(error) {
+        alert("Erro no login: " + error.message);
+      });
+    }
+    
+    function logout() {
+      firebase.auth().signOut();
+    }
+
+    // Função para escrever o Alerta no Banco de Dados
+    function emitAlert() {
+      var text = document.getElementById('alert-text').value;
+      if (!text.trim()) return alert("Digite uma mensagem primeiro.");
+      
+      var alertData = {
+        message: text,
+        timestamp: firebase.database.ServerValue.TIMESTAMP,
+        author: firebase.auth().currentUser.displayName || "Admin"
+      };
+      
+      firebase.database().ref('global_alert').set(alertData)
+      .then(() => {
+        alert("Alerta emitido com sucesso! Todos no site verão agora mesmo.");
+        document.getElementById('alert-text').value = '';
+      })
+      .catch((err) => {
+        alert("Acesso Negado: Apenas a conta autorizada nas Regras do Firebase pode emitir alertas.");
+        console.error(err);
+      });
+    }
+
+    // Função para remover o alerta
+    function clearAlert() {
+      firebase.database().ref('global_alert').remove()
+      .then(() => alert("Alerta removido com sucesso. Ele sumirá do site imediatamente."))
+      .catch((err) => alert("Erro ao remover: " + err.message));
+    }
+  </script>
+</body>
+</html>
