@@ -1685,7 +1685,11 @@
               audioPlayer.src = audioUrl;
               playBtn.onclick = function() {
                 if (window.appCore && window.appCore.initAudio) window.appCore.initAudio(audioPlayer);
-                audioPlayer.play().catch(function(e) { console.log('Audio blocked', e); });
+                audioPlayer.play().then(function() {
+                  console.log("Audio playing started");
+                }).catch(function(e) { 
+                  alert('ERRO AO TOCAR: ' + e.message + ' | Nome do erro: ' + e.name); 
+                });
                 playBtn.style.display = 'none';
               };
             } else {

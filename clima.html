@@ -3363,7 +3363,11 @@
             playBtn.style.display = 'inline-flex';
             audioPlayer.src = audioUrl;
             playBtn.onclick = function() {
-              audioPlayer.play().catch(function(e) { console.log('Audio blocked', e); });
+              audioPlayer.play().then(function(){
+                console.log("Audio playing");
+              }).catch(function(e) { 
+                alert('ERRO AO TOCAR: ' + e.message + ' | Erro: ' + e.name); 
+              });
               playBtn.style.display = 'none';
             };
           } else {
