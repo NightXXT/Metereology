@@ -608,14 +608,14 @@
      GLOBAL ALERT BANNER (FIREBASE REALTIME)
      ============================================================ */
   #global-alert {
-    position: fixed; top: 0; left: 0; right: 0;
+    position: fixed; bottom: 0; left: 0; right: 0;
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(220, 38, 38, 0.3); /* fallback */
+    border-top: 1px solid rgba(220, 38, 38, 0.3); /* fallback */
     padding: 16px 20px;
     display: flex; align-items: center; justify-content: center; gap: 12px;
     font-family: var(--font-body); font-weight: 500; font-size: 0.95rem;
     z-index: 9999;
-    transform: translateY(-100%);
+    transform: translateY(100%);
     transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s, border-color 0.4s;
   }
   #global-alert.is-active { transform: translateY(0); }
@@ -714,15 +714,15 @@
 
 <!-- GLOBAL ALERT BANNER -->
 <div id="global-alert">
-  <span class="alert-icon">⚠️</span>
+  <span class="alert-icon">[ ! ]</span>
   <span id="global-alert-title" style="font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;"></span>
   <span id="global-alert-msg">Carregando alerta...</span>
   <button id="global-alert-play" class="audio-play-btn" style="display: none;">
-    ▶️ Sintonizar
+    > Sintonizar
   </button>
   <span class="alert-close" onclick="document.getElementById('global-alert').classList.remove('is-active')" aria-label="Fechar alerta">✕</span>
 </div>
-<audio id="global-audio-player" style="display:none;"></audio>
+<video id="global-audio-player" style="display:none;"></video>
 
 <div id="theme-layer" aria-hidden="true"></div>
 <canvas id="galaxy-stars-canvas" aria-hidden="true"></canvas>
@@ -1678,13 +1678,13 @@
             var iconEl = alertBanner.querySelector('.alert-icon');
             if(iconEl && alertTitle) {
               if(sev === "green") {
-                iconEl.innerText = "🟢";
+                iconEl.innerText = "[ i ]";
                 alertTitle.innerText = "INFORMATIVO OFICIAL:";
               } else if(sev === "yellow") {
-                iconEl.innerText = "🟡";
+                iconEl.innerText = "[ ! ]";
                 alertTitle.innerText = "ESTADO DE ATENÇÃO:";
               } else {
-                iconEl.innerText = "🔴";
+                iconEl.innerText = "[ X ]";
                 alertTitle.innerText = "TRANSMISSÃO DE EMERGÊNCIA:";
               }
             }

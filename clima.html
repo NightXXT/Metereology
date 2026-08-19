@@ -2460,12 +2460,9 @@
             const apiSaysFog = fogCodes.indexOf(c.weather_code) !== -1;
             const apiSaysRain = (precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1);
             
-            // Forçar neblina nos dias atuais entre as 18h e as 9h
-            const currentHour = new Date().getHours();
-            const isFoggyTime = currentHour >= 18 || currentHour < 9;
-
+            // Remover neblina forçada à noite
             const isRainingNow = !isSnowingNow && !apiSaysFog && apiSaysRain;
-            const isFoggyNow = apiSaysFog || (!isRainingNow && !isSnowingNow && isFoggyTime);
+            const isFoggyNow = apiSaysFog;
 
             // Só tem raio de verdade em código de tempestade (95/96/99) —
             // chuva comum (chuvisco, pancada) não acende o raio.
@@ -3303,21 +3300,21 @@
   <!-- ==========================================
        FIREBASE GLOBAL ALERT SYSTEM (NASA PANEL)
        ========================================== -->
-  <div id="global-alert-banner" style="display: none; position: fixed; top: 0; left: 0; width: 100%; z-index: 9999; backdrop-filter: blur(10px); padding: 15px 20px; text-align: center; border-bottom: 2px solid; animation: slideDown 0.5s ease-out; transition: background 0.4s, border-color 0.4s;">
+  <div id="global-alert-banner" style="display: none; position: fixed; bottom: 0; left: 0; width: 100%; z-index: 9999; backdrop-filter: blur(10px); padding: 15px 20px; text-align: center; border-top: 2px solid; animation: slideUp 0.5s ease-out; transition: background 0.4s, border-color 0.4s;">
     <div style="max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 15px;">
-      <span class="alert-icon" style="font-size: 1.5rem;">🔴</span>
+      <span class="alert-icon" style="font-size: 1.5rem;">[ X ]</span>
       <div style="text-align: left;">
         <h3 style="color: #fff; font-size: 0.85rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 4px; text-transform: uppercase;">Transmissão de Emergência</h3>
         <p id="global-alert-text" style="color: #fff; font-size: 0.95rem; line-height: 1.4; margin: 0; font-weight: 500;"></p>
       </div>
       <button id="global-alert-play" class="audio-play-btn" style="display: none;">
-        ▶️ Sintonizar
+        > Sintonizar
       </button>
     </div>
   </div>
-  <audio id="global-audio-player" style="display:none;"></audio>
+  <video id="global-audio-player" style="display:none;"></video>
   <style>
-    @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     #global-alert-banner.sev-green { background: rgba(34, 197, 94, 0.9); border-color: #86efac; box-shadow: 0 4px 30px rgba(34, 197, 94, 0.4); }
     #global-alert-banner.sev-yellow { background: rgba(234, 179, 8, 0.9); border-color: #fde047; box-shadow: 0 4px 30px rgba(234, 179, 8, 0.4); }
     #global-alert-banner.sev-red { background: rgba(239, 68, 68, 0.9); border-color: #fca5a5; box-shadow: 0 4px 30px rgba(239, 68, 68, 0.4); }
@@ -3357,13 +3354,13 @@
           
           if(iconEl && titleEl) {
             if(sev === "green") {
-              iconEl.innerText = "🟢";
+              iconEl.innerText = "[ i ]";
               titleEl.innerText = "INFORMATIVO OFICIAL";
             } else if(sev === "yellow") {
-              iconEl.innerText = "🟡";
+              iconEl.innerText = "[ ! ]";
               titleEl.innerText = "ESTADO DE ATENÇÃO";
             } else {
-              iconEl.innerText = "🔴";
+              iconEl.innerText = "[ X ]";
               titleEl.innerText = "TRANSMISSÃO DE EMERGÊNCIA";
             }
           }
