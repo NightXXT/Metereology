@@ -1907,5 +1907,79 @@
   }
 })();
 </script>
+
+<!-- ==========================================
+     RÁDIO AO VIVO (WIDGET FIXO COLAPSÁVEL)
+     ========================================== -->
+<div id="radio-widget" style="position: fixed; bottom: 20px; left: 20px; z-index: 10000; font-family: system-ui, sans-serif;">
+  <button id="radio-toggle" style="background: rgba(10,14,23,0.85); backdrop-filter: blur(8px); border: 1px solid rgba(69,232,224,0.3); color: #45E8E0; padding: 10px 16px; border-radius: 24px; cursor: pointer; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); transition: background 0.2s;">
+    <span id="radio-arrow" style="display:inline-block; transition: transform 0.25s;">▲</span>
+    <span>Rádio Antena One</span>
+  </button>
+  <div id="radio-panel" style="display:none; margin-top: 10px; background: rgba(10,14,23,0.9); backdrop-filter: blur(8px); border: 1px solid rgba(69,232,224,0.3); border-radius: 14px; padding: 14px; width: 220px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
+    <div style="color: #EEF3FA; font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase;">📻 Antena One</div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <button id="radio-play-btn" style="background: #45E8E0; border: none; color: #05070B; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">▶</button>
+      <input id="radio-volume" type="range" min="0" max="1" step="0.05" value="0.7" style="flex: 1; accent-color: #45E8E0;">
+    </div>
+    <div id="radio-status" style="color: #94a3b8; font-size: 0.7rem; margin-top: 8px;">Parado</div>
+  </div>
+</div>
+<audio id="radio-stream" preload="none" src="https://antenaone.crossradio.com.br/stream/9"></audio>
+<script>
+  (function() {
+    var toggleBtn = document.getElementById('radio-toggle');
+    var arrow = document.getElementById('radio-arrow');
+    var panel = document.getElementById('radio-panel');
+    var playBtn = document.getElementById('radio-play-btn');
+    var volumeSlider = document.getElementById('radio-volume');
+    var statusEl = document.getElementById('radio-status');
+    var stream = document.getElementById('radio-stream');
+    var isPlaying = false;
+
+    stream.volume = parseFloat(volumeSlider.value);
+
+    toggleBtn.addEventListener('click', function() {
+      var open = panel.style.display === 'block';
+      panel.style.display = open ? 'none' : 'block';
+      arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    playBtn.addEventListener('click', function() {
+      if (!isPlaying) {
+        statusEl.innerText = 'Conectando...';
+        stream.play().then(function() {
+          isPlaying = true;
+          playBtn.innerText = '❚❚';
+          statusEl.innerText = 'Ao vivo';
+        }).catch(function(e) {
+          statusEl.innerText = 'Erro: ' + e.message;
+        });
+      } else {
+        stream.pause();
+        isPlaying = false;
+        playBtn.innerText = '▶';
+        statusEl.innerText = 'Parado';
+      }
+    });
+
+    volumeSlider.addEventListener('input', function() {
+      stream.volume = parseFloat(volumeSlider.value);
+    });
+
+    stream.addEventListener('waiting', function() {
+      if (isPlaying) statusEl.innerText = 'Buffering...';
+    });
+    stream.addEventListener('playing', function() {
+      if (isPlaying) statusEl.innerText = 'Ao vivo';
+    });
+    stream.addEventListener('error', function() {
+      statusEl.innerText = 'Falha ao conectar';
+      isPlaying = false;
+      playBtn.innerText = '▶';
+    });
+  })();
+</script>
+
 </body>
 </html>
