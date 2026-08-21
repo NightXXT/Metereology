@@ -293,7 +293,7 @@
           if (!rawAudio.startsWith('musicas/')) {
             rawAudio = 'musicas/' + rawAudio;
           }
-          finalAudio = 'https://metereology.vercel.app/' + rawAudio;
+          finalAudio = window.location.origin + '/' + rawAudio;
         }
       }
       
