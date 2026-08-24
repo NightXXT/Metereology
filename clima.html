@@ -60,12 +60,12 @@
     background-image: linear-gradient(-45deg, #1e293b, #334155, #1e293b, #475569, #1e293b);
   }
 
-  .bg-gradient.state-snowy {
-    background-image: linear-gradient(-45deg, #1e3a5f, #334155, #475569, #64748b, #1e3a5f);
+  .bg-gradient.state-partly {
+    background-image: linear-gradient(-45deg, #0c4a6e, #334155, #0e7490, #475569, #0c4a6e);
   }
 
-  .bg-gradient.state-foggy {
-    background-image: linear-gradient(-45deg, #1e293b, #334155, #475569, #334155, #1e293b);
+  .bg-gradient.state-snowy {
+    background-image: linear-gradient(-45deg, #1e3a5f, #334155, #475569, #64748b, #1e3a5f);
   }
 
   .bg-gradient.state-night {
@@ -130,6 +130,15 @@
     background: #475569;
   }
 
+  body.partly::before {
+    background: #fbbf24;
+    opacity: 0.15;
+  }
+
+  body.partly::after {
+    background: #64748b;
+  }
+
   body.snowy::before {
     background: #e0f2fe;
     opacity: 0.18;
@@ -137,16 +146,6 @@
 
   body.snowy::after {
     background: #94a3b8;
-  }
-
-  body.foggy::before {
-    background: #475569;
-    opacity: 0.2;
-  }
-
-  body.foggy::after {
-    background: #334155;
-    opacity: 0.2;
   }
 
   body.night-clear::before {
@@ -199,17 +198,17 @@
     opacity: 0;
   }
 
+  body.partly .lightning-flash {
+    animation: none;
+    opacity: 0;
+  }
+
   body.night-clear .lightning-flash {
     animation: none;
     opacity: 0;
   }
 
   body.snowy .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  body.foggy .lightning-flash {
     animation: none;
     opacity: 0;
   }
@@ -245,39 +244,16 @@
     opacity: 0;
   }
 
+  body.partly .rain {
+    opacity: 0;
+  }
+
   body.night-clear .rain {
     opacity: 0;
   }
 
   body.snowy .rain {
     opacity: 0;
-  }
-
-  body.foggy .rain {
-    opacity: 0;
-  }
-
-  /* Neblina — surge lentamente na tela */
-  .fog {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 1.8s ease;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 70%, transparent);
-    filter: blur(8px);
-    animation: fogDrift 20s linear infinite alternate;
-  }
-
-  body.foggy .fog {
-    opacity: 1;
-  }
-
-  @keyframes fogDrift {
-    0% { transform: scale(1) translateX(-2%); }
-    100% { transform: scale(1.1) translateX(2%); }
   }
 
   /* Neve caindo — some sozinha quando não é o estado ativo */
@@ -657,6 +633,12 @@
     color: #cbd5e1;
   }
 
+  .alert-badge.partly {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #e2e8f0;
+  }
+
   .alert-badge.preview {
     background: rgba(96, 165, 250, 0.16);
     border-color: rgba(96, 165, 250, 0.4);
@@ -673,12 +655,6 @@
     background: rgba(224, 242, 254, 0.16);
     border-color: rgba(186, 230, 253, 0.4);
     color: #e0f2fe;
-  }
-
-  .alert-badge.foggy {
-    background: rgba(148, 163, 184, 0.16);
-    border-color: rgba(203, 213, 225, 0.35);
-    color: #cbd5e1;
   }
 
   .back-to-now {
@@ -1276,6 +1252,27 @@
     font-size: 0.8rem;
     line-height: 1.5;
     color: rgba(241, 245, 249, 0.6);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .forecast-tip p.expanded {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .tip-readmore {
+    display: none;
+    margin-top: 0.35rem;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #93c5fd;
+    text-decoration: underline;
   }
 
   .forecast-tip strong {
@@ -1701,7 +1698,6 @@
   <div class="lightning-flash"></div>
   <div class="rain" id="rainLayer"></div>
   <div class="snow" id="snowLayer"></div>
-  <div class="fog" id="fogLayer"></div>
   <div class="stars" id="starsLayer"></div>
   <div class="confetti-layer" id="confettiLayer"></div>
 
@@ -1928,6 +1924,7 @@
         </svg>
         <div class="forecast-tip-body">
           <p id="forecastTipText"><strong>INMET:</strong> verificando avisos oficiais para sua região…</p>
+          <button type="button" class="tip-readmore" id="tipReadMoreBtn">Ler mais</button>
           <div class="tip-source" id="tipSource"></div>
         </div>
       </div>
@@ -2055,6 +2052,36 @@
       const heatIcon = document.getElementById('heatIcon');
       if (heatIcon) heatIcon.style.display = temperature > 30 ? 'inline-flex' : 'none';
     }
+
+    // Escreve o texto do informativo (INMET / alerta calculado) e só
+    // mostra o botão "Ler mais" quando o texto realmente estoura as
+    // 3 linhas — textos curtos ficam sem botão nenhum.
+    function setForecastTipText(html) {
+      const tipEl = document.getElementById('forecastTipText');
+      const readMoreBtn = document.getElementById('tipReadMoreBtn');
+      if (!tipEl) return;
+
+      tipEl.classList.remove('expanded');
+      tipEl.innerHTML = html;
+      if (readMoreBtn) readMoreBtn.textContent = 'Ler mais';
+
+      requestAnimationFrame(function () {
+        if (!readMoreBtn) return;
+        const overflowing = tipEl.scrollHeight > tipEl.clientHeight + 2;
+        readMoreBtn.style.display = overflowing ? 'inline-block' : 'none';
+      });
+    }
+
+    (function () {
+      const readMoreBtn = document.getElementById('tipReadMoreBtn');
+      const tipEl = document.getElementById('forecastTipText');
+      if (readMoreBtn && tipEl) {
+        readMoreBtn.addEventListener('click', function () {
+          const expanded = tipEl.classList.toggle('expanded');
+          readMoreBtn.textContent = expanded ? 'Ler menos' : 'Ler mais';
+        });
+      }
+    })();
 
     // Crossfade suave do fundo — em vez de trocar a cor na hora, uma
     // camada nova aparece por cima enquanto a de baixo desaparece.
@@ -2197,37 +2224,13 @@
         const condition = document.getElementById('conditionText');
         const nowLabel = document.getElementById('nowLabel');
 
-        const isFog = hourDecimal >= 18 || hourDecimal < 9;
         const isSun = hourDecimal >= 9 && hourDecimal < 14;
         const isRain = hourDecimal >= 15 && hourDecimal < 18;
 
         document.body.classList.toggle('sunny', isSun);
-        document.body.classList.toggle('foggy', isFog);
-        setBackgroundState(isSun ? 'sunny' : (isFog ? 'foggy' : 'default'));
+        setBackgroundState(isSun ? 'sunny' : 'default');
 
-        if (isFog) {
-          badge.className = 'alert-badge foggy';
-          badge.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M4 12h16M4 8h16M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-            '</svg><span>Neblina Frequente</span>';
-
-          icon.innerHTML =
-            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<defs><linearGradient id="cloudGradF" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
-            '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>' +
-            '</linearGradient></defs>' +
-            '<path d="M28 50c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 20 84 27 84 36c0 9-7 16-16 16H28z" ' +
-            'fill="url(#cloudGradF)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" opacity="0.85"/>' +
-            '<g stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" opacity="0.8">' +
-            '<path d="M25 65h50M35 77h30M20 89h60"/>' +
-            '</g></svg>';
-
-          temp.textContent = '16°C';
-          toggleHeatIcon(16);
-          condition.innerHTML = 'Sensação de <strong>15°C</strong> · Neblina / Visibilidade reduzida';
-          nowLabel.textContent = 'Agora · Neblina';
-        } else if (isSun) {
+        if (isSun) {
           badge.classList.add('sun');
           badge.innerHTML =
             '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -2269,7 +2272,7 @@
           condition.innerHTML = 'Sensação de <strong>19°C</strong> · Rajadas de vento fortes';
           nowLabel.textContent = 'Agora · Chuva';
         } else {
-          badge.classList.remove('sun', 'foggy');
+          badge.classList.remove('sun');
           nowLabel.textContent = 'Agora';
         }
       }
@@ -2447,7 +2450,6 @@
             const drizzleCodes = [51, 53, 55, 56, 57];
             const thunderCodes = [95, 96, 99];
             const snowCodes = [71, 73, 75, 77, 85, 86];
-            const fogCodes = [45, 48];
             const clearCodes = [0, 1];
 
             // Precisão maior: usa a chuva REAL (mm) e a cobertura de nuvens
@@ -2457,12 +2459,7 @@
             const precipNow = c.precipitation != null ? c.precipitation : 0;
 
             const isSnowingNow = snowCodes.indexOf(c.weather_code) !== -1;
-            const apiSaysFog = fogCodes.indexOf(c.weather_code) !== -1;
-            const apiSaysRain = (precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1);
-            
-            // Remover neblina forçada à noite
-            const isRainingNow = !isSnowingNow && !apiSaysFog && apiSaysRain;
-            const isFoggyNow = apiSaysFog;
+            const isRainingNow = !isSnowingNow && (precipNow > 0 || rainCodes.indexOf(c.weather_code) !== -1);
 
             // Só tem raio de verdade em código de tempestade (95/96/99) —
             // chuva comum (chuvisco, pancada) não acende o raio.
@@ -2472,13 +2469,18 @@
             const isDrizzleNow = isRainingNow && !isThunderNow &&
               drizzleCodes.indexOf(c.weather_code) !== -1 && precipNow < 0.5;
 
-            let isClearNow, isCloudyNow;
-            if (!isRainingNow && !isSnowingNow && !isFoggyNow && cloudCover != null) {
-              isClearNow = cloudCover <= 25;
-              isCloudyNow = !isClearNow;
+            let isClearNow, isPartlyCloudyNow, isCloudyNow;
+            if (!isRainingNow && !isSnowingNow && cloudCover != null) {
+              // Faixas reais de cobertura de nuvens: até 20% é céu limpo,
+              // de 20% a 60% é sol entre nuvens, acima disso é nublado
+              // de vez — bem mais fiel do que só sol/nublado no talo.
+              isClearNow = cloudCover <= 20;
+              isPartlyCloudyNow = !isClearNow && cloudCover <= 60;
+              isCloudyNow = !isClearNow && !isPartlyCloudyNow;
             } else {
-              isClearNow = !isRainingNow && !isSnowingNow && !isFoggyNow && clearCodes.indexOf(c.weather_code) !== -1;
-              isCloudyNow = !isRainingNow && !isSnowingNow && !isFoggyNow && !isClearNow;
+              isClearNow = !isRainingNow && !isSnowingNow && clearCodes.indexOf(c.weather_code) !== -1;
+              isPartlyCloudyNow = !isRainingNow && !isSnowingNow && !isClearNow && c.weather_code === 2;
+              isCloudyNow = !isRainingNow && !isSnowingNow && !isClearNow && !isPartlyCloudyNow;
             }
 
             const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
@@ -2505,8 +2507,8 @@
             let condText = 'Sem chuva no momento';
             if (isDrizzleNow) condText = 'Garoa no momento';
             else if (isRainingNow) condText = 'Chuva no momento';
-            else if (isFoggyNow) condText = 'Neblina / Visibilidade reduzida';
             else if (isCloudyNow) condText = cloudCover != null ? ('Nublado (' + Math.round(cloudCover) + '% de nuvens)') : 'Tempo nublado';
+            else if (isPartlyCloudyNow) condText = cloudCover != null ? ('Sol entre nuvens (' + Math.round(cloudCover) + '% de nuvens)') : 'Sol entre nuvens';
             else if (cloudCover != null) condText = 'Céu limpo (' + Math.round(cloudCover) + '% de nuvens)';
 
             document.getElementById('conditionText').innerHTML =
@@ -2528,17 +2530,17 @@
             // A partir daqui, o dado real manda no fundo/ícone/badge —
             // a simulação por horário para de interferir.
             window.realWeatherActive = true;
-            document.body.classList.remove('sunny', 'morning', 'cloudy', 'night-clear', 'snowy', 'thunder', 'foggy');
+            document.body.classList.remove('sunny', 'morning', 'cloudy', 'partly', 'night-clear', 'snowy', 'thunder');
             if (isSnowingNow) document.body.classList.add('snowy');
-            else if (isFoggyNow) document.body.classList.add('foggy');
             else if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : (isMorning ? 'morning' : 'sunny'));
+            else if (isPartlyCloudyNow) document.body.classList.add('partly');
             else if (isCloudyNow) document.body.classList.add('cloudy');
             if (isThunderNow) document.body.classList.add('thunder');
 
             setBackgroundState(
               isSnowingNow ? 'snowy' :
-              isFoggyNow ? 'foggy' :
               isClearNow ? (isNight ? 'night' : (isMorning ? 'morning' : 'sunny')) :
+              isPartlyCloudyNow ? 'partly' :
               isCloudyNow ? 'cloudy' : 'default'
             );
 
@@ -2566,25 +2568,6 @@
                 '</g></svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Neve';
-            } else if (isFoggyNow) {
-              badge.classList.add('foggy');
-              badge.innerHTML =
-                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-                '<path d="M4 12h16M4 8h16M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-                '</svg><span>Neblina</span>';
-
-              icon.innerHTML =
-                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-                '<defs><linearGradient id="cloudGradF" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
-                '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>' +
-                '</linearGradient></defs>' +
-                '<path d="M28 50c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 20 84 27 84 36c0 9-7 16-16 16H28z" ' +
-                'fill="url(#cloudGradF)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" opacity="0.85"/>' +
-                '<g stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" opacity="0.8">' +
-                '<path d="M25 65h50M35 77h30M20 89h60"/>' +
-                '</g></svg>';
-
-              if (nowLabel) nowLabel.textContent = 'Agora · Neblina';
             } else if (isThunderNow) {
               badge.classList.add('severe');
               badge.innerHTML =
@@ -2669,6 +2652,29 @@
                 '</svg>';
 
               if (nowLabel) nowLabel.textContent = 'Agora · Nublado';
+            } else if (isPartlyCloudyNow) {
+              badge.classList.add('partly');
+              badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<circle cx="8" cy="8" r="3" fill="currentColor" opacity="0.9"/>' +
+                '<path d="M6 16a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 16H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+                '</svg><span>Sol Entre Nuvens</span>';
+
+              icon.innerHTML =
+                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs><linearGradient id="cloudGradPT" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>' +
+                '</linearGradient></defs>' +
+                '<circle cx="38" cy="38" r="16" fill="#fbbf24"/>' +
+                '<g stroke="#fbbf24" stroke-width="4" stroke-linecap="round">' +
+                '<path d="M38 12v6M38 58v6M12 38h6M64 38h6M18.5 18.5l4.2 4.2M53.3 53.3l4.2 4.2M57.5 18.5l-4.2 4.2M22.7 53.3l-4.2 4.2"/>' +
+                '</g>' +
+                '<g class="cloud-float">' +
+                '<path d="M32 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C79 36 86 43 86 52c0 9-7 16-16 16H32z" ' +
+                'fill="url(#cloudGradPT)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+                '</g></svg>';
+
+              if (nowLabel) nowLabel.textContent = 'Agora · Sol entre nuvens';
             } else if (isNight) {
               badge.classList.add('night');
               badge.innerHTML =
@@ -2768,7 +2774,7 @@
           text = 'Sem risco relevante no momento, com base nos dados atuais.';
         }
 
-        tipEl.innerHTML = text;
+        setForecastTipText(text);
         if (tipBox) tipBox.classList.toggle('severe', isSevere);
         if (sourceEl) {
           sourceEl.style.display = 'flex';
@@ -2916,14 +2922,12 @@
               : 'Aviso oficial (INMET / Defesa Civil):';
 
             const tipBox = document.querySelector('.forecast-tip');
-            const tipEl = document.getElementById('forecastTipText');
 
             if (tipBox) tipBox.classList.add('inmet', 'severe');
-            if (tipEl) {
-              tipEl.innerHTML =
-                '<strong>' + lead + '</strong> ' +
-                String(desc).substring(0, 220);
-            }
+            setForecastTipText(
+              '<strong>' + lead + '</strong> ' +
+              String(desc).substring(0, 220)
+            );
             if (sourceEl) {
               sourceEl.style.display = 'flex';
               sourceEl.innerHTML =
@@ -2955,14 +2959,14 @@
           '&hourly=temperature_2m,weather_code&timezone=auto&forecast_days=2';
 
         const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
-        const fogCodes = [45, 48];
         const clearCodes = [0, 1];
+        const partlyCodes = [2];
         const scaleStart = 6, scaleEnd = 24;
 
         function kindOf(code) {
           if (rainCodes.indexOf(code) !== -1) return 'rain';
-          if (fogCodes.indexOf(code) !== -1) return 'fog';
           if (clearCodes.indexOf(code) !== -1) return 'sun';
+          if (partlyCodes.indexOf(code) !== -1) return 'partly';
           return 'cloudy';
         }
 
@@ -2973,10 +2977,11 @@
               '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/></svg>' +
               '<span class="drip"></span></div>';
           }
-          if (kind === 'fog') {
+          if (kind === 'partly') {
             return '<div class="mini-icon">' +
               '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-              '<path d="M4 12h16M4 8h16M8 16h8" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg></div>';
+              '<circle cx="9" cy="9" r="3.4" fill="#fbbf24" opacity="0.9"/>' +
+              '<path d="M7 17a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 17H7z" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" fill="rgba(203,213,225,0.15)"/></svg></div>';
           }
           if (kind === 'cloudy') {
             return '<div class="mini-icon">' +
@@ -3064,7 +3069,7 @@
           '&timezone=auto&forecast_days=15';
 
         const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
-        const fogCodes = [45, 48];
+        const partlyCodes = [2];
         const weekdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 
         const sunSvg =
@@ -3080,10 +3085,11 @@
           '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>' +
           '</svg><span class="drip"></span></div>';
 
-        const fogSvg =
+        const partlySvg =
           '<div class="mini-icon">' +
           '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<path d="M4 12h16M4 8h16M8 16h8" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg></div>';
+          '<circle cx="9" cy="9" r="3.4" fill="#fbbf24" opacity="0.9"/>' +
+          '<path d="M7 17a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 17H7z" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" fill="rgba(203,213,225,0.15)"/></svg></div>';
 
         fetch(url)
           .then(function (res) { return res.json(); })
@@ -3102,7 +3108,7 @@
               const weekday = i === 0 ? 'Hoje' : weekdays[date.getDay()];
               const dayMonth = date.getDate() + '/' + (date.getMonth() + 1);
               const isRain = rainCodes.indexOf(d.weather_code[i]) !== -1;
-              const isFog = fogCodes.indexOf(d.weather_code[i]) !== -1;
+              const isPartly = partlyCodes.indexOf(d.weather_code[i]) !== -1;
               const rainPct = Math.round(d.precipitation_probability_max[i] || 0);
 
               const row = document.createElement('button');
@@ -3112,7 +3118,7 @@
               row.dataset.index = i;
               row.innerHTML =
                 '<div class="day-name">' + weekday + '<span>' + dayMonth + '</span></div>' +
-                '<div class="day-icon">' + (isRain ? rainSvg : (isFog ? fogSvg : sunSvg)) + '</div>' +
+                '<div class="day-icon">' + (isRain ? rainSvg : (isPartly ? partlySvg : sunSvg)) + '</div>' +
                 '<div class="day-rain">' + rainPct + '%</div>' +
                 '<div class="day-temps">' +
                 '<span class="day-max">' + Math.round(d.temperature_2m_max[i]) + '°</span>' +
@@ -3143,10 +3149,10 @@
 
         const rainCodesPreview = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
         const clearCodesPreview = [0, 1];
-        const fogCodesPreview = [45, 48];
+        const partlyCodesPreview = [2];
         const code = d.weather_code[i];
         const isRain = rainCodesPreview.indexOf(code) !== -1;
-        const isFog = fogCodesPreview.indexOf(code) !== -1;
+        const isPartly = partlyCodesPreview.indexOf(code) !== -1;
         const isClear = clearCodesPreview.indexOf(code) !== -1;
         const tmax = Math.round(d.temperature_2m_max[i]);
         const tmin = Math.round(d.temperature_2m_min[i]);
@@ -3175,14 +3181,6 @@
             'fill="#94a3b8" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
             '<path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#60a5fa" stroke="#3b82f6" stroke-width="1.2" stroke-linejoin="round"/>' +
             '</svg>';
-        } else if (isFog) {
-          icon.innerHTML =
-            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M28 50c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 20 84 27 84 36c0 9-7 16-16 16H28z" ' +
-            'fill="#cbd5e1" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" opacity="0.85"/>' +
-            '<g stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" opacity="0.8">' +
-            '<path d="M25 65h50M35 77h30M20 89h60"/>' +
-            '</g></svg>';
         } else if (isClear) {
           icon.innerHTML =
             '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -3190,6 +3188,12 @@
             '<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round">' +
             '<path d="M50 10v12M50 78v12M90 50H78M22 50H10M76.5 23.5l-8.5 8.5M31.5 68.5l-8.5 8.5M76.5 76.5l-8.5-8.5M31.5 31.5l-8.5-8.5"/>' +
             '</g></svg>';
+        } else if (isPartly) {
+          icon.innerHTML =
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="38" cy="38" r="16" fill="#fbbf24"/>' +
+            '<path d="M32 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C79 36 86 43 86 52c0 9-7 16-16 16H32z" ' +
+            'fill="#cbd5e1" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/></svg>';
         } else {
           icon.innerHTML =
             '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -3312,7 +3316,7 @@
       </button>
     </div>
   </div>
-  <audio id="global-audio-player" style="display:none;"></audio>
+  <video id="global-audio-player" style="display:none;"></video>
   <style>
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     #global-alert-banner.sev-green { background: rgba(34, 197, 94, 0.9); border-color: #86efac; box-shadow: 0 4px 30px rgba(34, 197, 94, 0.4); }
