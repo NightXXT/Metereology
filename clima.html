@@ -222,7 +222,7 @@
   }
 
   /* Chuva sutil no fundo — puro CSS, leve para 4G/5G */
-  .rain {
+  #rainLayer {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -232,32 +232,32 @@
     transition: opacity 1s ease;
   }
 
-  body.sunny .rain {
+  body.sunny #rainLayer {
     opacity: 0;
   }
 
-  body.morning .rain {
+  body.morning #rainLayer {
     opacity: 0;
   }
 
-  body.cloudy .rain {
+  body.cloudy #rainLayer {
     opacity: 0;
   }
 
-  body.partly .rain {
+  body.partly #rainLayer {
     opacity: 0;
   }
 
-  body.night-clear .rain {
+  body.night-clear #rainLayer {
     opacity: 0;
   }
 
-  body.snowy .rain {
+  body.snowy #rainLayer {
     opacity: 0;
   }
 
   /* Neve caindo — some sozinha quando não é o estado ativo */
-  .snow {
+  #snowLayer {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -267,11 +267,11 @@
     transition: opacity 1s ease;
   }
 
-  body.snowy .snow {
+  body.snowy #snowLayer {
     opacity: 0.85;
   }
 
-  .snow span {
+  #snowLayer span {
     position: absolute;
     top: -5%;
     border-radius: 50%;
@@ -286,7 +286,7 @@
   }
 
   /* Céu estrelado — só aparece de noite com tempo limpo */
-  .stars {
+  #starsLayer {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -296,11 +296,11 @@
     transition: opacity 1.2s ease;
   }
 
-  body.night-clear .stars {
+  body.night-clear #starsLayer {
     opacity: 1;
   }
 
-  .stars span {
+  #starsLayer span {
     position: absolute;
     width: 2px;
     height: 2px;
@@ -314,7 +314,7 @@
     50%      { opacity: 1; transform: scale(1.6); }
   }
 
-  .rain span {
+  #rainLayer span {
     position: absolute;
     top: -10%;
     width: 1px;
