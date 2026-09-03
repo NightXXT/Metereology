@@ -1315,7 +1315,6 @@
     margin-top: 1.6rem;
     margin-bottom: 0.4rem;
     padding: 1.4rem 1.4rem 0.6rem;
-    height: max-content;
   }
 
   .card-15day h2 {
@@ -2509,7 +2508,7 @@
             if (isDrizzleNow) condText = 'Garoa no momento';
             else if (isRainingNow) condText = 'Chuva no momento';
             else if (isCloudyNow) condText = cloudCover != null ? ('Nublado (' + Math.round(cloudCover) + '% de nuvens)') : 'Tempo nublado';
-            else if (isPartlyCloudyNow) condText = cloudCover != null ? ('Sol entre nuvens (' + Math.round(cloudCover) + '% de nuvens)') : 'Sol entre nuvens';
+            else if (isPartlyCloudyNow) condText = cloudCover != null ? ((isNight ? 'Poucas nuvens' : 'Sol entre nuvens') + ' (' + Math.round(cloudCover) + '% de nuvens)') : (isNight ? 'Poucas nuvens' : 'Sol entre nuvens');
             else if (cloudCover != null) condText = 'Céu limpo (' + Math.round(cloudCover) + '% de nuvens)';
 
             document.getElementById('conditionText').innerHTML =
@@ -2663,13 +2662,16 @@
 
                 icon.innerHTML =
                   '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-                  '<defs><linearGradient id="cloudGradPT" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                  '<defs>' +
+                  '<linearGradient id="cloudGradPTN" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
                   '<stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/>' +
-                  '</linearGradient></defs>' +
-                  '<circle cx="38" cy="38" r="14" fill="#e2e8f0"/>' +
+                  '</linearGradient>' +
+                  '<mask id="moonMaskPT"><rect width="100" height="100" fill="#fff"/><circle cx="56" cy="24" r="18" fill="#000"/></mask>' +
+                  '</defs>' +
+                  '<circle cx="46" cy="36" r="18" fill="#e2e8f0" mask="url(#moonMaskPT)"/>' +
                   '<g class="cloud-float">' +
                   '<path d="M32 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C79 36 86 43 86 52c0 9-7 16-16 16H32z" ' +
-                  'fill="url(#cloudGradPT)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>' +
+                  'fill="url(#cloudGradPTN)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>' +
                   '</g></svg>';
 
                 if (nowLabel) nowLabel.textContent = 'Agora · Nuvens';
@@ -2978,7 +2980,7 @@
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
-          '&hourly=temperature_2m,weather_code&timezone=auto&forecast_days=2';
+          '&hourly=temperature_2m,weather_code,is_day&timezone=auto&forecast_days=2';
 
         const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
         const clearCodes = [0, 1];
@@ -2992,7 +2994,8 @@
           return 'cloudy';
         }
 
-        function miniIconHTML(kind, delay) {
+        function miniIconHTML(kind, delay, isDay) {
+          const isNight = isDay === 0;
           if (kind === 'rain') {
             return '<div class="mini-icon rain" style="--delay:' + delay + 's;">' +
               '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -3000,6 +3003,12 @@
               '<span class="drip"></span></div>';
           }
           if (kind === 'partly') {
+            if (isNight) {
+              return '<div class="mini-icon">' +
+                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M14 9A4 4 0 119.5 4a5 5 0 005.5 5.5z" fill="#e2e8f0" opacity="0.9"/>' +
+                '<path d="M7 17a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 17H7z" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" fill="rgba(203,213,225,0.15)"/></svg></div>';
+            }
             return '<div class="mini-icon">' +
               '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
               '<circle cx="9" cy="9" r="3.4" fill="#fbbf24" opacity="0.9"/>' +
@@ -3009,6 +3018,12 @@
             return '<div class="mini-icon">' +
               '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
               '<path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#cbd5e1" stroke-width="1.8" stroke-linejoin="round"/></svg></div>';
+          }
+          if (isNight) {
+            return '<div class="mini-icon sun" style="--delay:' + delay + 's;">' +
+              '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+              '<path d="M21 12.5A8.5 8.5 0 1111.5 3a7 7 0 009.5 9.5z" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/>' +
+              '</svg></div>';
           }
           return '<div class="mini-icon sun" style="--delay:' + delay + 's;">' +
             '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -3043,11 +3058,13 @@
                 let hrStr = (targetIndex % 24) + 'h';
                 if (i === 0) hrStr = 'Agora';
 
+                const isDayFlag = h.is_day ? h.is_day[targetIndex] : 1;
+
                 const pill = document.createElement('div');
                 pill.className = 'hour-pill';
                 pill.innerHTML =
                   '<div class="hour-time">' + hrStr + '</div>' +
-                  miniIconHTML(kind, -(i * 0.4)) +
+                  miniIconHTML(kind, -(i * 0.4), isDayFlag) +
                   '<div class="hour-temp">' + Math.round(temp) + '°</div>';
                 scroll.appendChild(pill);
               }
