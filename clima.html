@@ -1315,7 +1315,7 @@
     margin-top: 1.6rem;
     margin-bottom: 0.4rem;
     padding: 1.4rem 1.4rem 0.6rem;
-    overflow: hidden;
+    height: max-content;
   }
 
   .card-15day h2 {
@@ -2436,7 +2436,7 @@
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
-          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,precipitation,cloud_cover,weather_code' +
+          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,precipitation,cloud_cover,weather_code,is_day' +
           '&daily=sunrise,sunset&forecast_days=1' +
           '&timezone=auto';
 
@@ -2485,10 +2485,11 @@
 
             const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
 
-            // Dia ou noite de verdade, usando o nascer/pôr do sol reais
-            // do local detectado (não é só um horário fixo tipo 18h).
+            // Dia ou noite de verdade, usando a flag oficial da API (mais preciso)
             let isNight = false;
-            if (data.daily && data.daily.sunrise && data.daily.sunset) {
+            if (c.is_day !== undefined) {
+              isNight = c.is_day === 0;
+            } else if (data.daily && data.daily.sunrise && data.daily.sunset) {
               const now = new Date();
               const sunrise = new Date(data.daily.sunrise[0]);
               const sunset = new Date(data.daily.sunset[0]);
@@ -2533,14 +2534,14 @@
             document.body.classList.remove('sunny', 'morning', 'cloudy', 'partly', 'night-clear', 'snowy', 'thunder');
             if (isSnowingNow) document.body.classList.add('snowy');
             else if (isClearNow) document.body.classList.add(isNight ? 'night-clear' : (isMorning ? 'morning' : 'sunny'));
-            else if (isPartlyCloudyNow) document.body.classList.add('partly');
+            else if (isPartlyCloudyNow) document.body.classList.add(isNight ? 'night-clear' : 'partly');
             else if (isCloudyNow) document.body.classList.add('cloudy');
             if (isThunderNow) document.body.classList.add('thunder');
 
             setBackgroundState(
               isSnowingNow ? 'snowy' :
               isClearNow ? (isNight ? 'night' : (isMorning ? 'morning' : 'sunny')) :
-              isPartlyCloudyNow ? 'partly' :
+              isPartlyCloudyNow ? (isNight ? 'night' : 'partly') :
               isCloudyNow ? 'cloudy' : 'default'
             );
 
@@ -2653,28 +2654,49 @@
 
               if (nowLabel) nowLabel.textContent = 'Agora · Nublado';
             } else if (isPartlyCloudyNow) {
-              badge.classList.add('partly');
-              badge.innerHTML =
-                '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-                '<circle cx="8" cy="8" r="3" fill="currentColor" opacity="0.9"/>' +
-                '<path d="M6 16a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 16H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
-                '</svg><span>Sol Entre Nuvens</span>';
+              if (isNight) {
+                badge.classList.add('night');
+                badge.innerHTML =
+                  '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                  '<path d="M21 12.5A8.5 8.5 0 1111.5 3a7 7 0 009.5 9.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+                  '</svg><span>Nuvens na Noite</span>';
 
-              icon.innerHTML =
-                '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-                '<defs><linearGradient id="cloudGradPT" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
-                '<stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>' +
-                '</linearGradient></defs>' +
-                '<circle cx="38" cy="38" r="16" fill="#fbbf24"/>' +
-                '<g stroke="#fbbf24" stroke-width="4" stroke-linecap="round">' +
-                '<path d="M38 12v6M38 58v6M12 38h6M64 38h6M18.5 18.5l4.2 4.2M53.3 53.3l4.2 4.2M57.5 18.5l-4.2 4.2M22.7 53.3l-4.2 4.2"/>' +
-                '</g>' +
-                '<g class="cloud-float">' +
-                '<path d="M32 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C79 36 86 43 86 52c0 9-7 16-16 16H32z" ' +
-                'fill="url(#cloudGradPT)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
-                '</g></svg>';
+                icon.innerHTML =
+                  '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                  '<defs><linearGradient id="cloudGradPT" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                  '<stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/>' +
+                  '</linearGradient></defs>' +
+                  '<circle cx="38" cy="38" r="14" fill="#e2e8f0"/>' +
+                  '<g class="cloud-float">' +
+                  '<path d="M32 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C79 36 86 43 86 52c0 9-7 16-16 16H32z" ' +
+                  'fill="url(#cloudGradPT)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>' +
+                  '</g></svg>';
 
-              if (nowLabel) nowLabel.textContent = 'Agora · Sol entre nuvens';
+                if (nowLabel) nowLabel.textContent = 'Agora · Nuvens';
+              } else {
+                badge.classList.add('partly');
+                badge.innerHTML =
+                  '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                  '<circle cx="8" cy="8" r="3" fill="currentColor" opacity="0.9"/>' +
+                  '<path d="M6 16a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 16H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+                  '</svg><span>Sol Entre Nuvens</span>';
+
+                icon.innerHTML =
+                  '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                  '<defs><linearGradient id="cloudGradPT" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+                  '<stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>' +
+                  '</linearGradient></defs>' +
+                  '<circle cx="38" cy="38" r="16" fill="#fbbf24"/>' +
+                  '<g stroke="#fbbf24" stroke-width="4" stroke-linecap="round">' +
+                  '<path d="M38 12v6M38 58v6M12 38h6M64 38h6M18.5 18.5l4.2 4.2M53.3 53.3l4.2 4.2M57.5 18.5l-4.2 4.2M22.7 53.3l-4.2 4.2"/>' +
+                  '</g>' +
+                  '<g class="cloud-float">' +
+                  '<path d="M32 66c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C79 36 86 43 86 52c0 9-7 16-16 16H32z" ' +
+                  'fill="url(#cloudGradPT)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
+                  '</g></svg>';
+
+                if (nowLabel) nowLabel.textContent = 'Agora · Sol entre nuvens';
+              }
             } else if (isNight) {
               badge.classList.add('night');
               badge.innerHTML =
