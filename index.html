@@ -589,37 +589,45 @@
      Selo de aniversário da cidade — mesmo período configurado no
      app de clima (clima.html). Edite as datas abaixo se mudar.
      ============================================================ */
-  (function(){
+  (async function(){
+  const city = window.CITY_DETECTED?.city || '';
+  const state = window.CITY_DETECTED?.state || '';
+  try {
+    const resp = await fetch(`${window.location.origin}/api/celebration?city=${encodeURIComponent(city)}&state=${encodeURIComponent(state)}`);
+    if (!resp.ok) throw new Error('Network response not ok');
+    const data = await resp.json(); // { active, fireworks, period }
+    if (data.active) {
+      activatePartyMode(city, data.fireworks);
+    }
+    if (data.period) {
+      // Map period to background state if needed
+      setBackgroundState(data.period);
+    }
+  } catch (e) {
+    console.warn('Celebration API failed, falling back to local logic', e);
+    // Fallback original logic
     var CITY_ANNIVERSARY = {
-      enabled: false,         // <- festa encerrada, desligado por enquanto
+      enabled: false,
       text: 'Cananéia completa 495 anos',
       reminder: 'Viva N.S dos Navegantes',
-      startDate: '08-12',    // MM-DD
-      endDate: '08-16',      // MM-DD
-      fireworksDate: '08-15' // MM-DD — dia do show de fogos
+      startDate: '08-12',
+      endDate: '08-16',
+      fireworksDate: '08-15'
     };
-
     if (!CITY_ANNIVERSARY.enabled) return;
-
     var now = new Date();
-    var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' +
-      String(now.getDate()).padStart(2, '0');
-
+    var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     if (mmdd < CITY_ANNIVERSARY.startDate || mmdd > CITY_ANNIVERSARY.endDate) return;
-
     var isFireworksDay = mmdd === CITY_ANNIVERSARY.fireworksDate;
-
     var badge = document.getElementById('cityBadge');
     var badgeText = document.getElementById('cityBadgeText');
     if (badgeText) {
-      badgeText.textContent = isFireworksDay
-        ? CITY_ANNIVERSARY.text + ' · ' + CITY_ANNIVERSARY.reminder
-        : CITY_ANNIVERSARY.text;
+      badgeText.textContent = isFireworksDay ? CITY_ANNIVERSARY.text + ' · ' + CITY_ANNIVERSARY.reminder : CITY_ANNIVERSARY.text;
     }
     if (badge) badge.classList.add('is-active');
-
-    if (isFireworksDay) startLandingFireworks();
-  })();
+    activatePartyMode(city, isFireworksDay);
+  }
+})();
 
   // Show de fogos leve, no mesmo espírito visual da página (sóbrio,
   // sem framework extra) — só liga no dia configurado acima.
