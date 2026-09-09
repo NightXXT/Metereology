@@ -237,12 +237,12 @@
     font-size: 0.72rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--accent-storm);
+    color: #ffffff;
   }
   .eyebrow::before{
     content:'';
     width:6px; height:6px; border-radius:50%;
-    background: var(--accent-storm);
+    background: #ffffff;
     box-shadow: 0 0 12px 2px var(--accent-storm);
     animation: pulse-dot 2.2s ease-in-out infinite;
   }
@@ -291,14 +291,14 @@
     margin-top: 14px;
   }
   .hero h1 .accent{
-    background: linear-gradient(100deg,
+    background: linear-gradient(45deg,
       var(--accent-storm), #8fF3ee 35%, var(--accent-violet) 55%,
       #8fF3ee 75%, var(--accent-storm));
-    background-size: 300% 100%;
+    background-size: 300% 300%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: accentShift 5s ease-in-out infinite;
+    animation: accentShift 12s ease-in-out infinite;
   }
 
   @keyframes accentShift {
@@ -312,7 +312,7 @@
     max-width: 34ch;
     font-size: clamp(1.02rem, 2.4vw, 1.2rem);
     line-height: 1.5;
-    color: var(--text-secondary);
+    color: #ffffff;
   }
 
   .hero__actions{
@@ -361,11 +361,11 @@
     font-family: var(--font-mono);
     font-size: 0.72rem;
     letter-spacing: 0.04em;
-    color: var(--text-tertiary);
+    color: #ffffff;
     display:flex; flex-wrap:wrap; gap: 8px 0;
   }
   .hero__support span:not(:last-child)::after{
-    content:'•'; margin: 0 10px; color: var(--line-strong);
+    content:'•'; margin: 0 10px; color: rgba(255,255,255,0.4);
   }
 
   @keyframes rise{
@@ -479,9 +479,128 @@
     .diff{ transition:none; }
     html{ scroll-behavior:auto; }
   }
+
+  /* ============================================================
+     TEMAS POR PERÍODO
+     ============================================================ */
+  body, .atmosphere {
+    transition: background 1.5s var(--ease-out), background-color 1.5s var(--ease-out);
+  }
+  
+  body.sunny { background-color: #0c2b42; }
+  body.sunny .atmosphere {
+    background:
+      radial-gradient(70% 60% at 80% 20%, rgba(250,204,21,0.08), transparent 60%),
+      radial-gradient(50% 40% at 15% 85%, rgba(14,165,233,0.1), transparent 65%),
+      #0c2b42;
+  }
+  
+  body.cloudy { background-color: #172642; }
+  body.cloudy .atmosphere {
+    background:
+      radial-gradient(60% 50% at 78% 18%, rgba(56,189,248,0.1), transparent 60%),
+      radial-gradient(50% 40% at 15% 85%, rgba(59,130,246,0.1), transparent 65%),
+      #172642;
+  }
+  
+  body.evening { background-color: #2b1812; }
+  body.evening .atmosphere {
+    background:
+      radial-gradient(60% 50% at 78% 18%, rgba(249,115,22,0.08), transparent 60%),
+      radial-gradient(50% 40% at 15% 85%, rgba(239,68,68,0.08), transparent 65%),
+      #2b1812;
+  }
+  
+  body.night { background-color: #05070B; }
+  body.night .atmosphere {
+    background:
+      radial-gradient(60% 50% at 78% 18%, rgba(69,232,224,0.10), transparent 60%),
+      radial-gradient(50% 40% at 15% 85%, rgba(124,108,246,0.08), transparent 65%),
+      #05070B;
+  }
+
+  body.spring { background-color: #064e3b; }
+  body.spring .atmosphere {
+    background:
+      radial-gradient(60% 50% at 78% 18%, rgba(132,204,22,0.1), transparent 60%),
+      radial-gradient(50% 40% at 15% 85%, rgba(16,185,129,0.1), transparent 65%),
+      #064e3b;
+  }
+
+  /* Ajustes de contraste para o badge "INMET LIVE" e textos nos temas não-noturnos */
+  body.sunny .nav__badge, 
+  body.cloudy .nav__badge, 
+  body.evening .nav__badge,
+  body.spring .nav__badge {
+    color: #ffffff;
+    border-color: rgba(255,255,255,0.4);
+  }
+  
+  body.sunny .boot__label,
+  body.cloudy .boot__label,
+  body.evening .boot__label,
+  body.spring .boot__label {
+    color: #ffffff;
+  }
+  
+  body.night { background-color: #05070B; }
+  body.night .atmosphere {
+    background:
+      radial-gradient(60% 50% at 78% 18%, rgba(69,232,224,0.10), transparent 60%),
+      radial-gradient(50% 40% at 15% 85%, rgba(124,108,246,0.08), transparent 65%),
+      #05070B;
+  }
+
+  /* ============================================================
+     MODO FESTA (CONFETE E FOGOS)
+     ============================================================ */
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confetti-layer span {
+    position: absolute;
+    top: -8%;
+    width: 7px;
+    height: 12px;
+    opacity: 0.9;
+    animation: confettiFall linear infinite;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(115vh) rotate(360deg); }
+  }
+
+  .firework-burst {
+    position: absolute;
+    width: 0;
+    height: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .firework-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    box-shadow: 0 0 6px currentColor;
+    animation: fireworkExplode 1.1s ease-out forwards;
+  }
+
+  @keyframes fireworkExplode {
+    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+  }
 </style>
 </head>
 <body>
+
+<div class="confetti-layer" id="confettiLayer"></div>
 
 <canvas id="galaxy-stars-canvas" aria-hidden="true"></canvas>
 
@@ -589,45 +708,46 @@
      Selo de aniversário da cidade — mesmo período configurado no
      app de clima (clima.html). Edite as datas abaixo se mudar.
      ============================================================ */
-  (async function(){
-  const city = window.CITY_DETECTED?.city || '';
-  const state = window.CITY_DETECTED?.state || '';
-  try {
-    const resp = await fetch(`${window.location.origin}/api/celebration?city=${encodeURIComponent(city)}&state=${encodeURIComponent(state)}`);
-    if (!resp.ok) throw new Error('Network response not ok');
-    const data = await resp.json(); // { active, fireworks, period }
-    if (data.active) {
-      activatePartyMode(city, data.fireworks);
+  window.addEventListener('load', async () => {
+  // Only attempt API call when page is served over HTTP(S)
+  if (window.location.protocol.startsWith('http')) {
+    const city = window.CITY_DETECTED?.city || '';
+    const state = window.CITY_DETECTED?.state || '';
+    try {
+      const resp = await fetch(`${window.location.origin}/api/celebration?city=${encodeURIComponent(city)}&state=${encodeURIComponent(state)}`);
+      if (!resp.ok) throw new Error('Network response not ok');
+      const data = await resp.json(); // { active, fireworks, period }
+      if (data.active) activatePartyMode(city, data.fireworks);
+      if (data.period && typeof setBackgroundState === 'function') setBackgroundState(data.period);
+    } catch (e) {
+      console.warn('Celebration API failed, falling back to local logic', e);
+      // fallback original logic
+      var CITY_ANNIVERSARY = {
+        enabled: false,
+        text: 'Cananéia completa 495 anos',
+        reminder: 'Viva N.S dos Navegantes',
+        startDate: '08-12',
+        endDate: '08-16',
+        fireworksDate: '08-15'
+      };
+      if (!CITY_ANNIVERSARY.enabled) return;
+      var now = new Date();
+      var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      if (mmdd < CITY_ANNIVERSARY.startDate || mmdd > CITY_ANNIVERSARY.endDate) return;
+      var isFireworksDay = mmdd === CITY_ANNIVERSARY.fireworksDate;
+      var badge = document.getElementById('cityBadge');
+      var badgeText = document.getElementById('cityBadgeText');
+      if (badgeText) {
+        badgeText.textContent = isFireworksDay ? CITY_ANNIVERSARY.text + ' · ' + CITY_ANNIVERSARY.reminder : CITY_ANNIVERSARY.text;
+      }
+      if (badge) badge.classList.add('is-active');
+      activatePartyMode(city, isFireworksDay);
     }
-    if (data.period) {
-      // Map period to background state if needed
-      setBackgroundState(data.period);
-    }
-  } catch (e) {
-    console.warn('Celebration API failed, falling back to local logic', e);
-    // Fallback original logic
-    var CITY_ANNIVERSARY = {
-      enabled: false,
-      text: 'Cananéia completa 495 anos',
-      reminder: 'Viva N.S dos Navegantes',
-      startDate: '08-12',
-      endDate: '08-16',
-      fireworksDate: '08-15'
-    };
-    if (!CITY_ANNIVERSARY.enabled) return;
-    var now = new Date();
-    var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    if (mmdd < CITY_ANNIVERSARY.startDate || mmdd > CITY_ANNIVERSARY.endDate) return;
-    var isFireworksDay = mmdd === CITY_ANNIVERSARY.fireworksDate;
-    var badge = document.getElementById('cityBadge');
-    var badgeText = document.getElementById('cityBadgeText');
-    if (badgeText) {
-      badgeText.textContent = isFireworksDay ? CITY_ANNIVERSARY.text + ' · ' + CITY_ANNIVERSARY.reminder : CITY_ANNIVERSARY.text;
-    }
-    if (badge) badge.classList.add('is-active');
-    activatePartyMode(city, isFireworksDay);
+  } else {
+    // Running via file:// – skip API call
+    console.info('Local file protocol detected; skipping backend celebration fetch.');
   }
-})();
+});
 
   // Show de fogos leve, no mesmo espírito visual da página (sóbrio,
   // sem framework extra) — só liga no dia configurado acima.
@@ -919,6 +1039,7 @@
     this.buildRings();
     this.buildParticles();
     this.buildLightning();
+    this.buildLeaves();
 
     this.mouse = { x: 0, y: 0 };
     this.targetRotation = { x: 0, y: 0 };
@@ -1113,6 +1234,47 @@
     this.boltProgress = null; // null = inativo
   };
 
+  StormCore.prototype.buildLeaves = function(){
+    this.leavesGroup = new THREE.Group();
+    this.scene.add(this.leavesGroup);
+    this.leaves = [];
+    
+    // Desenha o formato de uma folha de verdade (Bezier Curves)
+    var leafShape = new THREE.Shape();
+    leafShape.moveTo(0, -0.1);
+    leafShape.bezierCurveTo(0.06, -0.05, 0.08, 0.05, 0, 0.12);
+    leafShape.bezierCurveTo(-0.08, 0.05, -0.06, -0.05, 0, -0.1);
+    
+    // Dá uma leve espessura para ela não sumir de lado (geometria 3D)
+    var extrudeSettings = { depth: 0.003, bevelEnabled: false, curveSegments: 4 };
+    var leafGeo = new THREE.ExtrudeGeometry(leafShape, extrudeSettings);
+    leafGeo.center(); // centraliza o eixo para girar bonitinho
+    leafGeo.scale(0.45, 0.45, 0.45); // deixa a folha consideravelmente menor
+    
+    for(var i = 0; i < 80; i++){
+      var leafMat = new THREE.MeshStandardMaterial({ 
+        color: 0x84cc16, 
+        roughness: 0.7, 
+        metalness: 0.05,
+        side: THREE.DoubleSide 
+      });
+      var mesh = new THREE.Mesh(leafGeo, leafMat);
+      mesh.position.set((Math.random()-0.5)*6, (Math.random()-0.5)*6, (Math.random()-0.5)*4 + 1);
+      mesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+      mesh.userData = {
+        speedY: -(0.015 + Math.random()*0.02),
+        speedX: (Math.random()-0.5)*0.015,
+        rotSpeedX: (Math.random()-0.5)*0.08,
+        rotSpeedY: (Math.random()-0.5)*0.08,
+        rotSpeedZ: (Math.random()-0.5)*0.08,
+        phase: Math.random() * Math.PI * 2
+      };
+      this.leavesGroup.add(mesh);
+      this.leaves.push(mesh);
+    }
+    this.leavesGroup.visible = true;
+  };
+
   StormCore.prototype.triggerBolt = function(){
     var segments = 8;
     var positions = new Float32Array(segments * 3);
@@ -1176,6 +1338,25 @@
 
     this.particles.rotation.y += dt * 0.035 * speed;
 
+    if(this.leavesGroup && this.leavesGroup.visible) {
+      for(var i=0; i<this.leaves.length; i++){
+        var leaf = this.leaves[i];
+        leaf.position.y += leaf.userData.speedY * speed * 60 * dt;
+        leaf.position.x += leaf.userData.speedX * speed * 60 * dt;
+        leaf.position.x += Math.sin(t*2 + leaf.userData.phase) * 0.005 * speed; // fluttering
+        
+        leaf.rotation.x += leaf.userData.rotSpeedX * 60 * dt;
+        leaf.rotation.y += leaf.userData.rotSpeedY * 60 * dt;
+        leaf.rotation.z += leaf.userData.rotSpeedZ * 60 * dt;
+        
+        if(leaf.position.y < -3.5) {
+          leaf.position.y = 3.5;
+          leaf.position.x = (Math.random()-0.5)*6;
+          leaf.position.z = (Math.random()-0.5)*4 + 1;
+        }
+      }
+    }
+
     // parallax sutil pelo mouse
     this.targetRotation.x += (this.mouse.y * 0.18 - this.targetRotation.x) * 0.04;
     this.targetRotation.y += (this.mouse.x * 0.22 - this.targetRotation.y) * 0.04;
@@ -1198,7 +1379,41 @@
       }
     }
 
+    // transição suave de cores do tema
+    if(this.targetColors) {
+      var lerpSpeed = Math.min(1.5 * dt, 1.0);
+      this.coreMaterial.uniforms.uColorA.value.lerp(this.targetColors.a, lerpSpeed);
+      this.coreMaterial.uniforms.uColorB.value.lerp(this.targetColors.b, lerpSpeed);
+      this.coreMaterial.uniforms.uColorC.value.lerp(this.targetColors.c, lerpSpeed);
+      this.wire.material.color.lerp(this.targetColors.w, lerpSpeed);
+    }
+
     this.renderer.render(this.scene, this.camera);
+  };
+
+  StormCore.prototype.setTheme = function(state){
+    if(!this.coreMaterial) return;
+    var themes = {
+      sunny: { a: 0x0c2b42, b: 0xfacc15, c: 0x38bdf8, w: 0xfacc15 },
+      cloudy: { a: 0x172642, b: 0x38bdf8, c: 0x93c5fd, w: 0x38bdf8 },
+      evening: { a: 0x2b1812, b: 0xf97316, c: 0xef4444, w: 0xf97316 },
+      night: { a: 0x0c1622, b: 0x45e8e0, c: 0x7c6cf6, w: 0x45e8e0 }
+    };
+    var t = themes[state] || themes.night;
+    
+    if(!this.targetColors) {
+       this.targetColors = { a: new THREE.Color(), b: new THREE.Color(), c: new THREE.Color(), w: new THREE.Color() };
+       // define initial so it doesn't lerp from black if just booting up
+       this.targetColors.a.copy(this.coreMaterial.uniforms.uColorA.value);
+       this.targetColors.b.copy(this.coreMaterial.uniforms.uColorB.value);
+       this.targetColors.c.copy(this.coreMaterial.uniforms.uColorC.value);
+       this.targetColors.w.copy(this.wire.material.color);
+    }
+    
+    this.targetColors.a.setHex(t.a);
+    this.targetColors.b.setHex(t.b);
+    this.targetColors.c.setHex(t.c);
+    this.targetColors.w.setHex(t.w);
   };
 
   /* ============================================================
@@ -1211,7 +1426,7 @@
     initScrollReveal();
     var canvas = document.getElementById('storm-canvas');
     if(canvas && window.THREE){
-      try{ new StormCore(canvas); }
+      try{ window.stormCoreInstance = new StormCore(canvas); }
       catch(err){ console.error('Meteorology — falha ao iniciar cena 3D:', err); }
     }
   }
@@ -1412,6 +1627,94 @@
     requestAnimationFrame(loop);
   }
 })();
+
+// Helper to map period to existing background states (adjust if needed)
+window.mapPeriodToState = function(p) {
+  const map = { morning: 'sunny', afternoon: 'cloudy', evening: 'evening', night: 'night' };
+  return map[p] || p;
+};
+
+// Set background visual state based on period
+window.setBackgroundState = function(state) {
+  const classes = ['sunny', 'cloudy', 'evening', 'night'];
+  document.body.classList.remove(...classes);
+  if (state) {
+    document.body.classList.add(state);
+    if (window.stormCoreInstance) {
+      window.stormCoreInstance.setTheme(state);
+    }
+  }
+};
+
+window.launchFirework = function() {
+  const layer = document.getElementById('confettiLayer');
+  if (!layer) return;
+  const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc', '#f87171', '#ffffff'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  const x = 15 + Math.random() * 70;
+  const y = 10 + Math.random() * 45;
+  const burst = document.createElement('div');
+  burst.className = 'firework-burst';
+  burst.style.left = x + '%';
+  burst.style.top = y + '%';
+  const total = 16;
+  for (let i = 0; i < total; i++) {
+    const angle = (Math.PI * 2 * i) / total;
+    const distance = 40 + Math.random() * 40;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+    const particle = document.createElement('span');
+    particle.className = 'firework-particle';
+    particle.style.background = color;
+    particle.style.setProperty('--dx', dx + 'px');
+    particle.style.setProperty('--dy', dy + 'px');
+    burst.appendChild(particle);
+  }
+  layer.appendChild(burst);
+  setTimeout(() => burst.remove(), 1300);
+};
+
+window.activatePartyMode = function(city, isFireworksDay) {
+  const confettiLayer = document.getElementById('confettiLayer');
+  if (confettiLayer && !confettiLayer.hasChildNodes()) {
+    const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
+    const total = 40;
+    for (let i = 0; i < total; i++) {
+      const piece = document.createElement('span');
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDuration = (3 + Math.random() * 2.5) + 's';
+      piece.style.animationDelay = Math.random() * 4 + 's';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      confettiLayer.appendChild(piece);
+    }
+  }
+
+  if (isFireworksDay && !window.fireworksInterval) {
+    window.launchFirework();
+    window.fireworksInterval = setInterval(window.launchFirework, 1100);
+  }
+};
+
+// Sincroniza visual com o horário do sistema do usuário
+function syncTimeOfDay() {
+  const hour = new Date().getHours();
+  let period = 'night';
+  if (hour >= 6 && hour < 12) {
+    period = 'morning';
+  } else if (hour >= 12 && hour < 17) {
+    period = 'afternoon';
+  } else if (hour >= 17 && hour < 19) {
+    period = 'evening';
+  }
+  window.setBackgroundState(window.mapPeriodToState(period));
+}
+
+// Inicializa a sincronização de horário
+syncTimeOfDay();
+// E verifica a cada minuto pra manter o sync ativo se o usuário deixar a aba aberta
+setInterval(syncTimeOfDay, 60000);
+
 </script>
 </body>
 </html>
