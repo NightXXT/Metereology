@@ -2,1648 +2,22 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Meteorology — Clima</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjE4IiB5MT0iMTgiIHgyPSI4MiIgeTI9IjgyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM0NUU4RTAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjN0M2Q0Y2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJjb3JlIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDUlIiBzdG9wLWNvbG9yPSIjNDVFOEUwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzdDNkNGNiIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMDUwNzBCIi8+CgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjM0IiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIwLjU1IiBmaWxsPSJub25lIi8+CiAgPGcgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjgiPgogICAgPHBhdGggZD0iTTUwIDEzdjYiLz4KICAgIDxwYXRoIGQ9Ik01MCA4MXY2Ii8+CiAgICA8cGF0aCBkPSJNMTMgNTBoNiIvPgogICAgPHBhdGggZD0iTTgxIDUwaDYiLz4KICA8L2c+CgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjIzIiBzdHJva2U9IiM0NUU4RTAiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iMTMiIHN0cm9rZT0iIzdDNkNGNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9IjAuNDUiIGZpbGw9Im5vbmUiLz4KCiAgPHBhdGggZD0iTTUwIDUwTDUwIDE4IiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOSIvPgoKICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI2IiBmaWxsPSJ1cmwoI2NvcmUpIi8+Cjwvc3ZnPgo=">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#05070B">
-<style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    width: 100%;
-    overflow-x: hidden;
-  }
-
-  body {
-    min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #f1f5f9;
-    display: flex;
-    justify-content: center;
-    background-color: #0f172a;
-    position: relative;
-  }
-
-  /* Duas camadas de gradiente sobrepostas — quando o clima muda, uma
-     desaparece enquanto a outra surge por baixo, dando um crossfade
-     suave de verdade (variável CSS sozinha não anima bem entre cores). */
-  .bg-gradient {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-size: 400% 400%;
-    animation: stormFlow 16s ease infinite;
-    opacity: 0;
-    transition: opacity 1.6s ease;
-    background-image: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81, #0f172a);
-  }
-
-  .bg-gradient.active {
-    opacity: 1;
-  }
-
-  .bg-gradient.state-sunny {
-    background-image: linear-gradient(-45deg, #0c4a6e, #075985, #164e63, #0e7490, #0c4a6e);
-  }
-
-  .bg-gradient.state-morning {
-    background-image: linear-gradient(-45deg, #7c2d12, #1e3a5f, #b45309, #0c4a6e, #7c2d12);
-  }
-
-  .bg-gradient.state-cloudy {
-    background-image: linear-gradient(-45deg, #1e293b, #334155, #1e293b, #475569, #1e293b);
-  }
-
-  .bg-gradient.state-partly {
-    background-image: linear-gradient(-45deg, #0c4a6e, #334155, #0e7490, #475569, #0c4a6e);
-  }
-
-  .bg-gradient.state-snowy {
-    background-image: linear-gradient(-45deg, #1e3a5f, #334155, #475569, #64748b, #1e3a5f);
-  }
-
-  .bg-gradient.state-night {
-    background-image: linear-gradient(-45deg, #020617, #0b1120, #111827, #1e293b, #020617);
-  }
-
-  @keyframes stormFlow {
-    0%   { background-position: 0% 50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    width: 65vh;
-    height: 65vh;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.25;
-    z-index: 0;
-    pointer-events: none;
-    transition: background 1.2s ease;
-  }
-
-  body::before {
-    background: #4338ca;
-    top: -15%;
-    left: -25%;
-    animation: driftOne 13s ease-in-out infinite alternate;
-  }
-
-  body::after {
-    background: #334155;
-    bottom: -15%;
-    right: -20%;
-    animation: driftTwo 15s ease-in-out infinite alternate;
-  }
-
-  body.sunny::before {
-    background: #f59e0b;
-  }
-
-  body.sunny::after {
-    background: #0ea5e9;
-  }
-
-  body.morning::before {
-    background: #fb923c;
-  }
-
-  body.morning::after {
-    background: #1e40af;
-  }
-
-  body.cloudy::before {
-    background: #64748b;
-  }
-
-  body.cloudy::after {
-    background: #475569;
-  }
-
-  body.partly::before {
-    background: #fbbf24;
-    opacity: 0.15;
-  }
-
-  body.partly::after {
-    background: #64748b;
-  }
-
-  body.snowy::before {
-    background: #e0f2fe;
-    opacity: 0.18;
-  }
-
-  body.snowy::after {
-    background: #94a3b8;
-  }
-
-  body.night-clear::before {
-    background: #4338ca;
-    opacity: 0.15;
-  }
-
-  body.night-clear::after {
-    background: #1e3a8a;
-    opacity: 0.15;
-  }
-
-  @keyframes driftOne {
-    from { transform: translate(0, 0); }
-    to   { transform: translate(7vh, 9vh); }
-  }
-
-  @keyframes driftTwo {
-    from { transform: translate(0, 0); }
-    to   { transform: translate(-7vh, -9vh); }
-  }
-
-  .lightning-flash {
-    position: fixed;
-    inset: 0;
-    background: rgba(180, 190, 255, 0.5);
-    opacity: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  /* Só pisca de verdade quando é tempestade com raio de fato —
-     chuva comum (sem trovão) não ativa o flash de fundo. */
-  body.thunder .lightning-flash {
-    animation: flash 9s ease-in-out infinite;
-  }
-
-  body.sunny .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  body.morning .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  body.cloudy .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  body.partly .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  body.night-clear .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  body.snowy .lightning-flash {
-    animation: none;
-    opacity: 0;
-  }
-
-  @keyframes flash {
-    0%, 92%, 100% { opacity: 0; }
-    93%  { opacity: 0.6; }
-    93.5% { opacity: 0; }
-    94% { opacity: 0.35; }
-    94.5% { opacity: 0; }
-  }
-
-  /* Chuva sutil no fundo — puro CSS, leve para 4G/5G */
-  #rainLayer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    opacity: 0.35;
-    transition: opacity 1s ease;
-  }
-
-  body.sunny #rainLayer {
-    opacity: 0;
-  }
-
-  body.morning #rainLayer {
-    opacity: 0;
-  }
-
-  body.cloudy #rainLayer {
-    opacity: 0;
-  }
-
-  body.partly #rainLayer {
-    opacity: 0;
-  }
-
-  body.night-clear #rainLayer {
-    opacity: 0;
-  }
-
-  body.snowy #rainLayer {
-    opacity: 0;
-  }
-
-  /* Neve caindo — some sozinha quando não é o estado ativo */
-  #snowLayer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 1s ease;
-  }
-
-  body.snowy #snowLayer {
-    opacity: 0.85;
-  }
-
-  #snowLayer span {
-    position: absolute;
-    top: -5%;
-    border-radius: 50%;
-    background: #ffffff;
-    animation: snowFall linear infinite;
-  }
-
-  @keyframes snowFall {
-    0%   { transform: translate(0, 0) rotate(0deg); }
-    50%  { transform: translate(3vw, 55vh) rotate(180deg); }
-    100% { transform: translate(-2vw, 115vh) rotate(360deg); }
-  }
-
-  /* Céu estrelado — só aparece de noite com tempo limpo */
-  #starsLayer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-  }
-
-  body.night-clear #starsLayer {
-    opacity: 1;
-  }
-
-  #starsLayer span {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: #ffffff;
-    border-radius: 50%;
-    animation: twinkle ease-in-out infinite;
-  }
-
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.15; transform: scale(1); }
-    50%      { opacity: 1; transform: scale(1.6); }
-  }
-
-  #rainLayer span {
-    position: absolute;
-    top: -10%;
-    width: 1px;
-    height: 5vh;
-    background: linear-gradient(to bottom, rgba(191, 219, 254, 0), rgba(191, 219, 254, 0.6));
-    animation: fall linear infinite;
-  }
-
-  @keyframes fall {
-    to { transform: translateY(115vh); }
-  }
-
-  .container {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 480px;
-    padding: 6vh 5% 4vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  /* Telas maiores (PC, tablet, Android na horizontal) — mesmo layout,
-     só com mais respiro, já que a página vai ficar aberta o dia todo. */
-  @media (min-width: 700px) {
-    .container {
-      max-width: 620px;
-      padding-top: 5vh;
-    }
-    header h1 {
-      font-size: 1.9rem;
-    }
-    .temp {
-      font-size: 4rem;
-    }
-  }
-
-  /* Versão "PC" — vira um painel lado a lado, tipo híbrido:
-     cabeçalho em cima, card principal à esquerda, linha do tempo
-     e previsão de 15 dias empilhadas à direita. O mobile continua
-     igual; as animações (marcador, faixas, ícones) são as mesmas. */
-  @media (min-width: 1000px) {
-    .container {
-      max-width: min(1280px, 90vw);
-      padding-top: 4vh;
-      display: grid;
-      grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
-      grid-template-areas:
-        "header   header"
-        "main     forecast"
-        "main     day15";
-      column-gap: 2rem;
-      row-gap: 0;
-      align-items: start;
-    }
-
-    /* Itens de grid têm largura mínima "automática" (baseada no
-       conteúdo) por padrão — um texto longo sem quebra (como o do
-       banner de aniversário) pode estourar a coluna e criar uma
-       segunda barra de rolagem. Isso zera essa largura mínima. */
-    .container > * {
-      min-width: 0;
-    }
-
-    header {
-      grid-area: header;
-      margin-bottom: 2rem;
-      text-align: left;
-    }
-
-    header .location-tag {
-      justify-content: flex-start;
-    }
-
-    .manual-search {
-      justify-content: flex-start;
-      max-width: 420px;
-    }
-
-    .manual-search-msg {
-      text-align: left;
-    }
-
-    .card-main {
-      grid-area: main;
-    }
-
-    .card-forecast {
-      grid-area: forecast;
-      margin-top: 0;
-    }
-
-    .card-15day {
-      grid-area: day15;
-      margin-top: 1.6rem;
-    }
-
-    footer {
-      grid-column: 1 / -1;
-      margin-top: 2.2rem;
-    }
-
-    .party-banner {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .reveal {
-    opacity: 0;
-    animation: revealFade 0.6s ease forwards;
-  }
-
-  @keyframes revealFade {
-    to { opacity: 1; }
-  }
-
-  .reveal-up {
-    opacity: 0;
-    transform: translateY(16px);
-    animation: revealUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  @keyframes revealUp {
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  header {
-    width: 100%;
-    text-align: center;
-    margin-bottom: 1.8rem;
-  }
-
-  header .location-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.5);
-    font-weight: 600;
-    margin-bottom: 0.4rem;
-  }
-
-  header .location-tag svg {
-    width: 12px;
-    height: 12px;
-  }
-
-  header .location-tag.locating {
-    color: rgba(147, 197, 253, 0.85);
-  }
-
-  header .location-tag .pulse {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #4ade80;
-    display: inline-block;
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.7); }
-  }
-
-  header h1 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    color: #ffffff;
-  }
-
-  header .coords {
-    margin-top: 0.3rem;
-    font-size: 0.72rem;
-    color: rgba(241, 245, 249, 0.4);
-    letter-spacing: 0.5px;
-  }
-
-  .manual-search {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: center;
-    margin-top: 1rem;
-    width: 100%;
-  }
-
-  .manual-search input {
-    flex: 1;
-    min-width: 180px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
-    padding: 0.6rem 0.8rem;
-    font-size: 0.85rem;
-    color: #f1f5f9;
-    outline: none;
-  }
-
-  .manual-search input::placeholder {
-    color: rgba(241, 245, 249, 0.4);
-  }
-
-  .manual-search button {
-    background: linear-gradient(90deg, #3b82f6, #6366f1);
-    border: none;
-    border-radius: 12px;
-    padding: 0.6rem 1.1rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #ffffff;
-  }
-
-  .manual-search-msg {
-    width: 100%;
-    text-align: center;
-    font-size: 0.7rem;
-    color: rgba(241, 245, 249, 0.45);
-    min-height: 1em;
-  }
-
-  .change-location-link {
-    margin-top: 0.6rem;
-    background: none;
-    border: none;
-    font-size: 0.7rem;
-    letter-spacing: 0.3px;
-    color: rgba(147, 197, 253, 0.75);
-    text-decoration: underline;
-    padding: 0.2rem;
-  }
-
-  .card {
-    width: 100%;
-    background: rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 24px;
-    box-shadow:
-      0 10px 30px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    position: relative;
-  }
-
-  .card-main {
-    padding: 1.8rem 1.6rem;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .alert-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    background: rgba(148, 163, 184, 0.12);
-    border: 1px solid rgba(203, 213, 225, 0.25);
-    color: #cbd5e1;
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    padding: 0.32rem 0.7rem;
-    border-radius: 999px;
-    margin-bottom: 1.4rem;
-    transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
-  }
-
-  .alert-badge.loading {
-    opacity: 0.7;
-  }
-
-  /* Só chuva/tempestade de verdade (raio) ganha destaque forte —
-     o resto fica discreto pra não competir por atenção. */
-  .alert-badge.severe {
-    font-size: 0.78rem;
-    font-weight: 800;
-    padding: 0.5rem 1rem;
-    background: rgba(239, 68, 68, 0.2);
-    border: 1px solid rgba(248, 113, 113, 0.5);
-    color: #fca5a5;
-    animation: severePulse 2.2s ease-in-out infinite;
-  }
-
-  @keyframes severePulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
-    50%      { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
-  }
-
-  .alert-badge.rain-mild {
-    background: rgba(59, 130, 246, 0.14);
-    border-color: rgba(96, 165, 250, 0.32);
-    color: #93c5fd;
-  }
-
-  .alert-badge.sun {
-    background: rgba(251, 191, 36, 0.16);
-    border-color: rgba(251, 191, 36, 0.4);
-    color: #fde68a;
-  }
-
-  .alert-badge.morning {
-    background: rgba(251, 146, 60, 0.16);
-    border-color: rgba(251, 146, 60, 0.4);
-    color: #fed7aa;
-  }
-
-  .alert-badge.cloudy {
-    background: rgba(148, 163, 184, 0.16);
-    border-color: rgba(203, 213, 225, 0.35);
-    color: #cbd5e1;
-  }
-
-  .alert-badge.partly {
-    background: rgba(251, 191, 36, 0.1);
-    border-color: rgba(148, 163, 184, 0.3);
-    color: #e2e8f0;
-  }
-
-  .alert-badge.preview {
-    background: rgba(96, 165, 250, 0.16);
-    border-color: rgba(96, 165, 250, 0.4);
-    color: #93c5fd;
-  }
-
-  .alert-badge.night {
-    background: rgba(99, 102, 241, 0.18);
-    border-color: rgba(129, 140, 248, 0.4);
-    color: #c7d2fe;
-  }
-
-  .alert-badge.snowy {
-    background: rgba(224, 242, 254, 0.16);
-    border-color: rgba(186, 230, 253, 0.4);
-    color: #e0f2fe;
-  }
-
-  .back-to-now {
-    display: none;
-    margin: 0 auto 1.2rem;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #f1f5f9;
-  }
-
-  .alert-badge svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .weather-icon {
-    width: 96px;
-    height: 96px;
-    margin: 0 auto 0.6rem;
-  }
-
-  .weather-icon svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .bolt {
-    animation: strike 2.4s ease-in-out infinite;
-    transform-origin: center;
-  }
-
-  .cloud-float {
-    animation: cloudFloat 4s ease-in-out infinite;
-  }
-
-  @keyframes cloudFloat {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-3px); }
-  }
-
-  .rain-line {
-    animation: rainLineFall 1s ease-in infinite;
-    transform-origin: center top;
-  }
-
-  @keyframes rainLineFall {
-    0%   { transform: translateY(-6px); opacity: 0; }
-    30%  { opacity: 1; }
-    100% { transform: translateY(12px); opacity: 0; }
-  }
-
-  @keyframes strike {
-    0%, 100% { opacity: 1; }
-    47% { opacity: 1; }
-    50% { opacity: 0.2; }
-    53% { opacity: 1; }
-    75% { opacity: 1; }
-    78% { opacity: 0.3; }
-    81% { opacity: 1; }
-  }
-
-  .temp-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 0.3rem;
-  }
-
-  .temp {
-    font-size: 3.4rem;
-    font-weight: 800;
-    line-height: 1;
-    background: linear-gradient(90deg, #ffffff, #c7d2fe);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .heat-icon {
-    display: inline-flex;
-    width: 30px;
-    height: 30px;
-    margin-top: -0.6rem;
-    filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.6));
-  }
-
-  .heat-icon svg {
-    width: 100%;
-    height: 100%;
-    animation: flicker 1.1s ease-in-out infinite;
-    transform-origin: 50% 90%;
-  }
-
-  @keyframes flicker {
-    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    25%      { transform: scale(1.08, 0.94) rotate(-3deg); opacity: 0.9; }
-    50%      { transform: scale(0.94, 1.08) rotate(2deg); opacity: 1; }
-    75%      { transform: scale(1.05, 0.95) rotate(-2deg); opacity: 0.92; }
-  }
-
-  .condition {
-    font-size: 0.95rem;
-    color: rgba(241, 245, 249, 0.7);
-    font-weight: 500;
-  }
-
-  .condition strong {
-    color: #f1f5f9;
-    font-weight: 700;
-  }
-
-  .stat-row {
-    display: flex;
-    justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1.4rem;
-    padding-top: 1.3rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .stat-pill {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.22rem;
-    padding: 0.5rem 0.3rem;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .stat-icon {
-    position: relative;
-    width: 14px;
-    height: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .stat-icon svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Gota de umidade pingando */
-  .stat-icon.humid svg {
-    animation: dropSquash 1.6s ease-in-out infinite;
-    transform-origin: 50% 15%;
-  }
-
-  .stat-icon.humid .drip {
-    position: absolute;
-    left: 50%;
-    top: 60%;
-    width: 2.5px;
-    height: 2.5px;
-    border-radius: 50%;
-    background: #93c5fd;
-    opacity: 0;
-    animation: dripFall 1.6s ease-in infinite;
-  }
-
-  /* Vento — cada linha desliza como se estivesse soprando */
-  .stat-icon.wind svg path {
-    animation: windBlow 1.8s ease-in-out infinite;
-  }
-
-  .stat-icon.wind svg path:nth-child(1) { animation-delay: 0s; }
-  .stat-icon.wind svg path:nth-child(2) { animation-delay: 0.2s; }
-  .stat-icon.wind svg path:nth-child(3) { animation-delay: 0.4s; }
-
-  @keyframes windBlow {
-    0%   { transform: translateX(0); opacity: 1; }
-    50%  { transform: translateX(2.5px); opacity: 0.55; }
-    100% { transform: translateX(0); opacity: 1; }
-  }
-
-  /* Nuvem de chuva pingando (mesmo estilo dos outros ícones de chuva) */
-  .stat-icon.rain-stat svg {
-    animation: dropSquash 1.4s ease-in-out infinite;
-    transform-origin: 50% 25%;
-  }
-
-  .stat-icon.rain-stat .drip {
-    position: absolute;
-    left: 50%;
-    top: 68%;
-    width: 2.5px;
-    height: 2.5px;
-    border-radius: 50%;
-    background: #60a5fa;
-    opacity: 0;
-    animation: dripFall 1.4s ease-in infinite;
-  }
-
-  .stat-pill .stat-value {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #e2e8f0;
-  }
-
-  .stat-pill .stat-label {
-    font-size: 0.56rem;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.38);
-  }
-
-  .live-source-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.9rem;
-  }
-
-  .live-source {
-    text-align: center;
-    font-size: 0.65rem;
-    letter-spacing: 0.5px;
-    color: rgba(241, 245, 249, 0.35);
-    min-height: 1em;
-  }
-
-  .refresh-now-btn {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 50%;
-    color: rgba(241, 245, 249, 0.6);
-    padding: 0;
-  }
-
-  .refresh-now-btn svg {
-    width: 12px;
-    height: 12px;
-  }
-
-  .refresh-now-btn.spinning svg {
-    animation: spin 0.7s linear;
-  }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-
-  .live-source.on {
-    color: #86efac;
-  }
-
-  .air-quality {
-    display: none;
-    align-items: flex-start;
-    gap: 0.55rem;
-    margin-top: 0.8rem;
-    padding: 0.55rem 0.7rem;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  .aqi-dot {
-    flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    margin-top: 0.32rem;
-    border-radius: 50%;
-    background: #94a3b8;
-    box-shadow: 0 0 5px currentColor;
-    animation: aqiPulse 2.4s ease-in-out infinite;
-  }
-
-  @keyframes aqiPulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.35); opacity: 0.65; }
-  }
-
-  .air-quality-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    text-align: left;
-  }
-
-  .air-quality-top {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-
-  .aqi-value {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: rgba(226, 232, 240, 0.85);
-  }
-
-  .aqi-label {
-    font-size: 0.66rem;
-    color: rgba(241, 245, 249, 0.45);
-  }
-
-  .aqi-desc {
-    font-size: 0.64rem;
-    line-height: 1.4;
-    color: rgba(241, 245, 249, 0.35);
-  }
-
-  .card-forecast {
-    margin-top: 1.6rem;
-    padding: 1.3rem 1.3rem;
-  }
-
-  .card-forecast h2 {
-    font-size: 0.78rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.5);
-    font-weight: 700;
-  }
-
-  .forecast-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-  }
-
-  .live-clock {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: #bfdbfe;
-    background: rgba(59, 130, 246, 0.14);
-    border: 1px solid rgba(147, 197, 253, 0.28);
-    padding: 0.28rem 0.65rem;
-    border-radius: 999px;
-  }
-
-  .live-clock .live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #4ade80;
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-
-  /* ---- Barra da linha do tempo ---- */
-
-  .timeline-track {
-    position: relative;
-    padding-top: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .track-bg {
-    position: relative;
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
-  }
-
-  .segment {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-radius: 999px;
-    transform: scaleX(0);
-    transform-origin: left center;
-    animation: growSegment 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    animation-delay: 0.5s;
-  }
-
-  @keyframes growSegment {
-    to { transform: scaleX(1); }
-  }
-
-  .segment-sun {
-    background: linear-gradient(90deg, #fbbf24, #f59e0b);
-  }
-
-  .segment-rain {
-    background: linear-gradient(90deg, #3b82f6, #6366f1);
-  }
-
-  .now-marker {
-    position: absolute;
-    top: 0;
-    left: 0%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: calc(2rem + 4px);
-    opacity: 0;
-    transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: markerIn 0.5s ease forwards;
-    animation-delay: 0.9s;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  @keyframes markerIn {
-    to { opacity: 1; }
-  }
-
-  .now-connector {
-    flex: 1;
-    width: 1.5px;
-    min-height: 6px;
-    margin: 3px 0;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.6));
-  }
-
-  .now-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 0 14px rgba(255, 255, 255, 0.6);
-    animation: nowPulse 1.8s ease-in-out infinite;
-  }
-
-  @keyframes nowPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.3); }
-  }
-
-  .now-label {
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: #0f172a;
-    background: #ffffff;
-    padding: 0.1rem 0.4rem;
-    border-radius: 6px;
-    white-space: nowrap;
-  }
-
-  .track-labels {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 0.55rem;
-    font-size: 0.65rem;
-    color: rgba(241, 245, 249, 0.4);
-    letter-spacing: 0.5px;
-  }
-
-  /* ---- Faixa de horários ---- */
-
-  .hour-scroll {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding-bottom: 0.2rem;
-    margin-bottom: 0.4rem;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .hour-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .hour-pill {
-    flex: 1 0 48px;
-    max-width: 65px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.28rem;
-    padding: 0.55rem 0.25rem;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    scroll-snap-align: start;
-  }
-
-  .hour-pill .hour-time {
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: rgba(241, 245, 249, 0.55);
-  }
-
-  .hour-pill svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  /* Sol piscando (brilho) e gota pingando de verdade — ícones simples,
-     sem blur nem transform em elemento com backdrop-filter, seguro no celular. */
-  .mini-icon {
-    position: relative;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .mini-icon svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .mini-icon.sun svg {
-    animation: sunTwinkle 2.4s ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-    transform-origin: 50% 50%;
-  }
-
-  @keyframes sunTwinkle {
-    0%, 100% { opacity: 1; filter: none; }
-    50% { opacity: 0.5; filter: brightness(1.6); }
-  }
-
-  .mini-icon.rain svg {
-    animation: dropSquash 1.4s ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-    transform-origin: 50% 15%;
-  }
-
-  @keyframes dropSquash {
-    0%, 70%, 100% { transform: scaleY(1); }
-    82% { transform: scaleY(0.85); }
-  }
-
-  .mini-icon .drip {
-    position: absolute;
-    left: 50%;
-    top: 62%;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #60a5fa;
-    opacity: 0;
-    animation: dripFall 1.4s ease-in infinite;
-    animation-delay: var(--delay, 0s);
-  }
-
-  @keyframes dripFall {
-    0%   { transform: translate(-50%, 0); opacity: 0; }
-    12%  { opacity: 1; }
-    75%  { transform: translate(-50%, 13px); opacity: 0.7; }
-    100% { transform: translate(-50%, 15px); opacity: 0; }
-  }
-
-  .hour-pill .hour-temp {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #f1f5f9;
-  }
-
-  /* ---- Dica final ---- */
-
-  .forecast-tip {
-    display: flex;
-    gap: 0.7rem;
-    align-items: flex-start;
-    padding-top: 1.1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .forecast-tip svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-
-  .forecast-tip-body {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .forecast-tip p {
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: rgba(241, 245, 249, 0.6);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
-
-  .forecast-tip p.expanded {
-    -webkit-line-clamp: unset;
-    overflow: visible;
-  }
-
-  .tip-readmore {
-    display: none;
-    margin-top: 0.35rem;
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #93c5fd;
-    text-decoration: underline;
-  }
-
-  .forecast-tip strong {
-    color: #cbd5e1;
-  }
-
-  .forecast-tip.inmet strong {
-    color: #93c5fd;
-  }
-
-  .forecast-tip.severe strong {
-    color: #fca5a5;
-  }
-
-  .forecast-tip.severe svg path {
-    stroke: #fca5a5 !important;
-  }
-
-  .tip-source {
-    display: none;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-    font-size: 0.68rem;
-    color: rgba(147, 197, 253, 0.7);
-    letter-spacing: 0.3px;
-  }
-
-  .tip-source .tip-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #4ade80;
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-
-  /* ---- Previsão de 15 dias ---- */
-
-  .card-15day {
-    margin-top: 1.6rem;
-    margin-bottom: 0.4rem;
-    padding: 1.4rem 1.4rem 0.6rem;
-  }
-
-  .card-15day h2 {
-    font-size: 0.78rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.5);
-    font-weight: 700;
-    margin-bottom: 1.2rem;
-  }
-
-  .day-loading {
-    font-size: 0.8rem;
-    color: rgba(241, 245, 249, 0.4);
-    text-align: center;
-    padding: 0.6rem 0;
-  }
-
-  .day-list {
-    display: flex;
-    flex-direction: column;
-    margin: 0 -0.3rem;
-  }
-
-  .day-row {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    gap: 0.8rem;
-    padding: 0.7rem 0.8rem;
-    margin-bottom: 0.5rem;
-    border: none;
-    background: rgba(255, 255, 255, 0.04);
-    cursor: pointer;
-    border-radius: 14px;
-    font-family: inherit;
-    text-align: left;
-    transition: background 0.2s ease, transform 0.15s ease;
-  }
-
-  .day-row:last-child {
-    margin-bottom: 0;
-  }
-
-  .day-row:active {
-    background: rgba(255, 255, 255, 0.08);
-    transform: scale(0.98);
-  }
-
-  .day-row.selected {
-    background: rgba(96, 165, 250, 0.16);
-  }
-
-  .day-row.today {
-    background: rgba(59, 130, 246, 0.12);
-  }
-
-  .day-row.extra-day {
-    display: none;
-  }
-
-  .day-list.expanded .day-row.extra-day {
-    display: flex;
-  }
-
-  .see-more-days {
-    display: block;
-    width: 100%;
-    margin-top: 0.9rem;
-    padding: 0.55rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: rgba(226, 232, 240, 0.75);
-    text-align: center;
-  }
-
-  .day-row .day-name {
-    width: 64px;
-    flex-shrink: 0;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #f1f5f9;
-    text-transform: capitalize;
-  }
-
-  .day-row.today .day-name {
-    color: #93c5fd;
-  }
-
-  .day-row .day-name span {
-    display: block;
-    font-size: 0.66rem;
-    font-weight: 500;
-    color: rgba(241, 245, 249, 0.4);
-    text-transform: none;
-  }
-
-  .day-row .day-icon {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-  }
-
-  .day-row .day-rain {
-    flex-shrink: 0;
-    width: 40px;
-    font-size: 0.72rem;
-    color: #93c5fd;
-    text-align: right;
-  }
-
-  .day-row .day-temps {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-
-  .day-row .day-max {
-    color: #f1f5f9;
-  }
-
-  .day-row .day-min {
-    color: rgba(241, 245, 249, 0.4);
-    font-weight: 600;
-  }
-
-  footer {
-    margin-top: 2.6rem;
-    padding-top: 1.4rem;
-    padding-bottom: 1rem;
-    text-align: center;
-    position: relative;
-  }
-
-  footer::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 36px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(147, 197, 253, 0.5), transparent);
-  }
-
-  footer p {
-    font-size: 0.72rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.35);
-    font-weight: 600;
-  }
-
-  @media (max-height: 700px) {
-    .container { padding-top: 4vh; }
-    .card-forecast { margin-top: 1rem; }
-    footer { margin-top: 1.8rem; }
-  }
-  /* ---- Splash de abertura em 3D ---- */
-
-  #splashScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(-45deg, #0f172a, #1e1b4b, #1e293b, #312e81);
-    background-size: 400% 400%;
-    animation: stormFlow 8s ease infinite;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-  }
-
-  #splashScreen.hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .splash-icon-wrap {
-    perspective: 700px;
-    margin-bottom: 1.3rem;
-  }
-
-  .splash-icon {
-    width: 68px;
-    height: 68px;
-    transform-style: preserve-3d;
-    animation: splash3D 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .logo-sweep {
-    transform-origin: 50px 50px;
-    animation: logoSweep 3.2s linear infinite;
-  }
-
-  @keyframes logoSweep {
-    to { transform: rotate(360deg); }
-  }
-
-  @keyframes splash3D {
-    0%   { transform: rotateY(0deg) rotateX(10deg) scale(0.5); opacity: 0; }
-    55%  { transform: rotateY(400deg) rotateX(-6deg) scale(1.08); opacity: 1; }
-    100% { transform: rotateY(360deg) rotateX(0deg) scale(1); opacity: 1; }
-  }
-
-  .splash-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    background: linear-gradient(90deg, #ffffff, #93c5fd);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    opacity: 0;
-    animation: splashFade 0.7s ease forwards;
-    animation-delay: 1s;
-  }
-
-  .splash-sub {
-    margin-top: 0.4rem;
-    font-size: 0.7rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(241, 245, 249, 0.4);
-    opacity: 0;
-    animation: splashFade 0.7s ease forwards;
-    animation-delay: 1.2s;
-  }
-
-  @keyframes splashFade {
-    to { opacity: 1; }
-  }
-
-  /* ---- Modo aniversário (festa) ---- */
-
-  body.party-mode {
-    --g1: #6d28d9; --g2: #db2777; --g3: #f59e0b; --g4: #0ea5e9; --g5: #6d28d9;
-  }
-
-  body.party-mode::before { background: #f472b6; }
-  body.party-mode::after  { background: #facc15; }
-
-  .party-banner {
-    display: none;
-    width: 100%;
-    margin-top: 1.2rem;
-    padding: 0.9rem 1.2rem;
-    border-radius: 18px;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-
-  .party-banner strong {
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    color: #ffffff;
-  }
-
-  .party-banner #partyBannerReminder {
-    display: block;
-    margin-top: 0.35rem;
-    font-size: 0.76rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  .confetti-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .confetti-layer span {
-    position: absolute;
-    top: -8%;
-    width: 7px;
-    height: 12px;
-    opacity: 0.9;
-    animation: confettiFall linear infinite;
-  }
-
-  @keyframes confettiFall {
-    to { transform: translateY(115vh) rotate(360deg); }
-  }
-
-  /* Show de fogos — explosões pontuais, só no dia configurado */
-  .firework-burst {
-    position: absolute;
-    width: 0;
-    height: 0;
-  }
-
-  .firework-particle {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    box-shadow: 0 0 6px currentColor;
-    animation: fireworkExplode 1.1s ease-out forwards;
-  }
-
-  @keyframes fireworkExplode {
-    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
-  }
-
-</style>
+<meta name="theme-color" content="#07111b">
+<meta name="description" content="Veja o clima na sua cidade, a previsão por hora e para os próximos dias. Acompanhe chuva, vento e avisos meteorológicos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="weather-base.css">
+<link rel="stylesheet" href="design.css?v=4">
+<link rel="stylesheet" href="sky-theme.css?v=4">
+<link rel="stylesheet" href="motion.css?v=5">
 </head>
-<body>
+<body class="weather-page" data-weather-state="idle">
+<a class="skip-link" href="#weatherMain">Pular para a previsão</a>
 
   <div class="bg-gradient active" id="bgLayerA"></div>
   <div class="bg-gradient" id="bgLayerB"></div>
@@ -1700,9 +74,12 @@
   <div class="stars" id="starsLayer"></div>
   <div class="confetti-layer" id="confettiLayer"></div>
 
-  <div class="container">
+  <nav class="site-nav" aria-label="Navegação principal"><a class="brand" href="index.html" aria-label="Meteorology — início"><svg class="brand-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.3" opacity=".4"/><circle cx="20" cy="20" r="10" stroke="currentColor" stroke-width="1.3" opacity=".7"/><path d="M20 3v17l12-12" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><span>Meteoro<span class="brand-light">logy</span></span></a><span class="nav-context">SEU PAINEL DO TEMPO</span><a class="nav-link" href="index.html">Início <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
+  <main class="container" id="weatherMain">
 
-    <header class="reveal-up" style="animation-delay: 0s;">
+    <header class="location-header">
+      <div class="location-heading">
+      <p class="overline">PREVISÃO LOCAL</p>
       <div class="location-tag" id="locationTag">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -1710,14 +87,16 @@
         </svg>
         <span id="locationStatus">Localização atual</span>
       </div>
-      <h1 id="cityName">Detectando localização...</h1>
+      <h1 id="cityName">Como está o tempo aí?</h1>
       <div class="coords" id="coordsText"></div>
-      <button type="button" class="change-location-link" id="changeLocationBtn">Buscar outra cidade</button>
-
-      <div class="manual-search" id="manualSearch" style="display: none;">
-        <input type="text" id="citySearchInput" placeholder="Digite sua cidade (ex: Porto Alegre - RS)" autocomplete="off">
-        <button type="button" id="citySearchBtn">Buscar</button>
-        <div class="manual-search-msg" id="citySearchMsg"></div>
+      </div>
+      <div class="location-controls">
+        <div class="manual-search" id="manualSearch" role="search" style="display: flex;">
+          <label class="search-field" for="citySearchInput"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input type="search" id="citySearchInput" aria-label="Nome da cidade" placeholder="Busque uma cidade" autocomplete="off" enterkeyhint="search" aria-describedby="citySearchMsg"></label>
+          <button type="button" id="citySearchBtn">Buscar</button>
+          <div class="manual-search-msg" id="citySearchMsg" role="status"></div>
+        </div>
+        <button type="button" class="location-button" id="useLocationBtn"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Usar minha localização</button>
       </div>
     </header>
 
@@ -1726,16 +105,31 @@
       <span id="partyBannerReminder" style="display: none;"></span>
     </div>
 
-    <div class="card card-main reveal" style="animation-delay: 0.1s;">
+      <div class="forecast-tip" id="forecastTipBox">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M12 8h.01M11 11.5h1v5h1" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="forecast-tip-body">
+          <span class="notice-heading">CONDIÇÕES E AVISOS</span>
+          <p id="forecastTipText">Escolha uma cidade para consultar as condições e os avisos da região.</p>
+          <button type="button" class="tip-readmore" id="tipReadMoreBtn" aria-expanded="false" aria-controls="forecastTipText">Ler mais</button>
+          <div class="tip-source" id="tipSource"></div>
+        </div>
+      </div>
+
+    <section class="card card-main reveal" id="currentWeather" aria-labelledby="currentTitle">
+      <div class="card-heading"><h2 id="currentTitle">Agora</h2><span class="card-caption" id="currentDate"></span></div>
+      <div class="current-reading">
       <div class="alert-badge loading" id="alertBadge">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
           <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Carregando previsão…</span>
+        <span>Aguardando localização</span>
       </div>
 
-      <div class="weather-icon" id="weatherIcon">
+      <div class="weather-icon" id="weatherIcon" hidden>
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="cloudGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
@@ -1752,15 +146,16 @@
       </div>
 
       <div class="temp-row">
-        <div class="temp" id="tempValue">22°C</div>
+        <div class="temp" id="tempValue" aria-label="Temperatura em graus Celsius">—</div>
         <span class="heat-icon" id="heatIcon" style="display: none;">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2c1 3-2 4-2 7a4 4 0 008 0c0-1.5-1-2.5-1-2.5 2 1 3.5 3.5 3.5 6a6.5 6.5 0 01-13 0C7.5 8 9 5.5 12 2z" fill="#f97316" stroke="#fb923c" stroke-width="0.5"/>
           </svg>
         </span>
       </div>
-      <div class="condition" id="conditionText">Sensação de <strong>19°C</strong> · Rajadas de vento fortes</div>
+      <div class="condition" id="conditionText">Busque uma cidade ou permita sua localização.</div>
 
+      </div>
       <div class="stat-row">
         <div class="stat-pill">
           <div class="stat-icon humid">
@@ -1769,7 +164,7 @@
             </svg>
             <span class="drip"></span>
           </div>
-          <div class="stat-value" id="humidityValue">88%</div>
+          <div class="stat-value" id="humidityValue">—</div>
           <div class="stat-label">Umidade</div>
         </div>
         <div class="stat-pill">
@@ -1780,7 +175,7 @@
               <path d="M3 12h8" stroke="#a5b4fc" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
           </div>
-          <div class="stat-value" id="windValue">42km/h</div>
+          <div class="stat-value" id="windValue">—</div>
           <div class="stat-label">Vento</div>
         </div>
         <div class="stat-pill">
@@ -1790,13 +185,13 @@
             </svg>
             <span class="drip"></span>
           </div>
-          <div class="stat-value" id="rainValue">95%</div>
-          <div class="stat-label">Chuva</div>
+          <div class="stat-value" id="rainValue">—</div>
+          <div class="stat-label" id="rainMetricLabel">Chance de chuva</div>
         </div>
       </div>
       <div class="live-source-row">
-        <div class="live-source" id="liveSource"></div>
-        <button type="button" class="refresh-now-btn" id="refreshNowBtn" title="Atualizar agora">
+        <div class="live-source" id="liveSource" role="status">Os dados aparecerão após a consulta.</div>
+        <button type="button" aria-label="Atualizar previsão" class="refresh-now-btn" id="refreshNowBtn" title="Atualizar agora">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M18 3v4h-4M6 21v-4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1804,9 +199,12 @@
         </button>
       </div>
 
+    <button type="button" class="back-to-now" id="backToNowBtn">← Voltar para agora</button>
+
       <div class="air-quality" id="airQuality">
         <span class="aqi-dot" id="aqiDot"></span>
         <div class="air-quality-text">
+          <p class="aqi-heading">QUALIDADE DO AR</p>
           <div class="air-quality-top">
             <span class="aqi-value" id="aqiValue">--</span>
             <span class="aqi-label" id="aqiLabel">Qualidade do ar</span>
@@ -1814,19 +212,18 @@
           <span class="aqi-desc" id="aqiDesc"></span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <button type="button" class="back-to-now" id="backToNowBtn">← Voltar para agora</button>
-
-    <div class="card card-forecast reveal" style="animation-delay: 0.2s;">
+    <section class="card card-forecast reveal" id="hourlyForecast" aria-labelledby="hourlyTitle">
       <div class="forecast-header">
-        <h2>Linha do tempo de hoje</h2>
+        <div><p class="overline">HORA A HORA</p><h2 id="hourlyTitle">As próximas horas</h2></div>
         <div class="live-clock">
           <span class="live-dot"></span>
           <span id="liveClock">--:--</span>
         </div>
       </div>
 
+      <p class="section-description">Acompanhe as mudanças ao longo do dia.</p>
       <div class="timeline-track">
         <div class="now-marker" id="nowMarker" style="left: 0%;">
           <span class="now-label" id="nowLabel">Agora</span>
@@ -1834,8 +231,6 @@
           <span class="now-dot"></span>
         </div>
         <div class="track-bg" id="trackBg">
-          <div class="segment segment-sun" style="left: 20%; width: 33.3%;"></div>
-          <div class="segment segment-rain" style="left: 60%; width: 40%;"></div>
         </div>
         <div class="track-labels">
           <span>06h</span>
@@ -1843,105 +238,28 @@
         </div>
       </div>
 
-      <div class="hour-scroll" id="hourScroll">
-        <div class="hour-pill">
-          <div class="hour-time">09h</div>
-          <div class="mini-icon sun" style="--delay: 0s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="hour-temp">23°</div>
-        </div>
-        <div class="hour-pill">
-          <div class="hour-time">11h</div>
-          <div class="mini-icon sun" style="--delay: -0.8s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="hour-temp">25°</div>
-        </div>
-        <div class="hour-pill">
-          <div class="hour-time">13h</div>
-          <div class="mini-icon sun" style="--delay: -1.6s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="4.5" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="hour-temp">24°</div>
-        </div>
-        <div class="hour-pill">
-          <div class="hour-time">15h</div>
-          <div class="mini-icon rain" style="--delay: 0s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-            </svg>
-            <span class="drip"></span>
-          </div>
-          <div class="hour-temp">21°</div>
-        </div>
-        <div class="hour-pill">
-          <div class="hour-time">18h</div>
-          <div class="mini-icon rain" style="--delay: -0.5s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-            </svg>
-            <span class="drip"></span>
-          </div>
-          <div class="hour-temp">19°</div>
-        </div>
-        <div class="hour-pill">
-          <div class="hour-time">21h</div>
-          <div class="mini-icon rain" style="--delay: -0.9s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-            </svg>
-            <span class="drip"></span>
-          </div>
-          <div class="hour-temp">18°</div>
-        </div>
-        <div class="hour-pill">
-          <div class="hour-time">23h</div>
-          <div class="mini-icon rain" style="--delay: -1.3s;">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/>
-            </svg>
-            <span class="drip"></span>
-          </div>
-          <div class="hour-temp">17°</div>
-        </div>
-      </div>
+      <div class="hours-controls"><span>Previsão por hora</span><div><button type="button" class="icon-button" id="hoursPrev" aria-label="Ver horários anteriores"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="icon-button" id="hoursNext" aria-label="Ver próximos horários"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+      <div class="hour-scroll" id="hourScroll" tabindex="0" aria-label="Previsão por hora"><p class="empty-weather">A previsão por hora aparecerá após escolher uma cidade.</p></div>
 
-      <div class="forecast-tip" id="forecastTipBox">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="9" stroke="#94a3b8" stroke-width="1.8"/>
-          <path d="M12 8h.01M11 11.5h1v5h1" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="forecast-tip-body">
-          <p id="forecastTipText"><strong>INMET:</strong> verificando avisos oficiais para sua região…</p>
-          <button type="button" class="tip-readmore" id="tipReadMoreBtn">Ler mais</button>
-          <div class="tip-source" id="tipSource"></div>
-        </div>
-      </div>
-    </div>
 
-    <div class="card card-15day reveal" style="animation-delay: 0.25s;">
-      <h2>Próximos dias</h2>
+    </section>
+
+    <section class="card card-15day reveal" id="dailyForecast" aria-labelledby="dailyTitle">
+      <div class="card-heading"><div><p class="overline">OLHE MAIS ADIANTE</p><h2 id="dailyTitle">Próximos dias</h2></div><span class="card-caption">Selecione um dia</span></div>
+      <div class="daily-columns" aria-hidden="true"><span>Dia</span><span>Tempo</span><span>Chuva</span><span>Mín. / Máx.</span></div>
       <div class="day-list" id="dayList">
-        <div class="day-loading" id="dayLoading">Carregando previsão…</div>
+        <div class="day-loading" id="dayLoading">Escolha uma cidade para ver os próximos dias.</div>
       </div>
-      <button type="button" class="see-more-days" id="seeMoreDaysBtn" style="display: none;">Ver 15 dias completos</button>
-    </div>
+      <button type="button" class="see-more-days" id="seeMoreDaysBtn" aria-expanded="false" aria-controls="dayList" style="display: none;">Ver 15 dias completos</button>
+    </section>
 
-    <footer class="reveal-up" style="animation-delay: 0.3s;">
-      <p>Feito pela nightX tecnologies</p>
+    <footer class="dashboard-footer">
+      <p>Previsões e qualidade do ar: Open-Meteo · Avisos: INMET</p>
+      <p>Meteorology · nightX technologies</p>
     </footer>
 
-  </div>
+  </main>
+  <script src="interface.js"></script>
 
   <script>
     // ================================================================
@@ -1967,7 +285,7 @@
         if (!splash) return;
         splash.classList.add('hide');
         setTimeout(function () { splash.remove(); }, 700);
-      }, 1600);
+      }, 0);
     });
 
     // Gera algumas gotas de chuva no fundo (leve, só CSS + poucos elementos)
@@ -2062,7 +380,7 @@
 
       tipEl.classList.remove('expanded');
       tipEl.innerHTML = html;
-      if (readMoreBtn) readMoreBtn.textContent = 'Ler mais';
+      if (readMoreBtn) { readMoreBtn.textContent = 'Ler mais'; readMoreBtn.setAttribute('aria-expanded','false'); }
 
       requestAnimationFrame(function () {
         if (!readMoreBtn) return;
@@ -2078,6 +396,7 @@
         readMoreBtn.addEventListener('click', function () {
           const expanded = tipEl.classList.toggle('expanded');
           readMoreBtn.textContent = expanded ? 'Ler menos' : 'Ler mais';
+          readMoreBtn.setAttribute('aria-expanded',String(expanded));
         });
       }
     })();
@@ -2186,104 +505,6 @@
       window.fireworksInterval = setInterval(launchFirework, 1100);
     }
 
-    // Relógio ao vivo + marcador "Agora" na linha do tempo,
-    // atualiza sozinho com a hora real do celular (sem precisar de API).
-    (function () {
-      const clockEl = document.getElementById('liveClock');
-      const markerEl = document.getElementById('nowMarker');
-      const scaleStart = 6;  // início da linha do tempo (06h)
-      const scaleEnd = 24;   // fim da linha do tempo (meia-noite)
-
-      function updateClock() {
-        const now = new Date();
-        const h = now.getHours();
-        const m = now.getMinutes();
-        const hourDecimal = h + m / 60;
-
-        clockEl.textContent =
-          String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-
-        let pct = (hourDecimal - scaleStart) / (scaleEnd - scaleStart) * 100;
-        pct = Math.max(2, Math.min(98, pct));
-        markerEl.style.left = pct + '%';
-
-        updateCondition(hourDecimal);
-      }
-
-      // Troca o card principal e o rótulo "Agora" de acordo com a hora real:
-      // 09:00–14:00 = janela de sol · 15:00 em diante = chuva forte.
-      function updateCondition(hourDecimal) {
-        // Se já temos dado real da meteorologia, essa simulação por horário
-        // não deve mais sobrescrever o fundo/ícone/badge.
-        if (window.realWeatherActive) return;
-
-        const badge = document.getElementById('alertBadge');
-        const icon = document.getElementById('weatherIcon');
-        const temp = document.getElementById('tempValue');
-        const condition = document.getElementById('conditionText');
-        const nowLabel = document.getElementById('nowLabel');
-
-        const isSun = hourDecimal >= 9 && hourDecimal < 14;
-        const isRain = hourDecimal >= 15 && hourDecimal < 18;
-
-        document.body.classList.toggle('sunny', isSun);
-        setBackgroundState(isSun ? 'sunny' : 'default');
-
-        if (isSun) {
-          badge.classList.add('sun');
-          badge.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/>' +
-            '<path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-            '</svg><span>Sol Firme</span>';
-
-          icon.innerHTML =
-            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<circle cx="50" cy="50" r="22" fill="#fbbf24"/>' +
-            '<g stroke="#fbbf24" stroke-width="5" stroke-linecap="round">' +
-            '<path d="M50 10v12M50 78v12M90 50H78M22 50H10M76.5 23.5l-8.5 8.5M31.5 68.5l-8.5 8.5M76.5 76.5l-8.5-8.5M31.5 31.5l-8.5-8.5"/>' +
-            '</g></svg>';
-
-          temp.textContent = '27°C';
-          toggleHeatIcon(27);
-          condition.innerHTML = 'Sensação de <strong>26°C</strong> · Céu limpo, vento fraco';
-          nowLabel.textContent = 'Agora · Sol';
-        } else if (isRain) {
-          badge.className = 'alert-badge severe';
-          badge.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
-            '<path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-            '</svg><span>Risco de Ciclone / Tempestade</span>';
-
-          icon.innerHTML =
-            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<defs><linearGradient id="cloudGrad2" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
-            '<stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>' +
-            '</linearGradient></defs>' +
-            '<path d="M28 62c-9 0-16-7-16-16 0-8 6-14.5 14-16 3-9 11-15 20.5-15 10.5 0 19 7 21.5 16.5C77 32 84 39 84 48c0 9-7 16-16 16H28z" ' +
-            'fill="url(#cloudGrad2)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>' +
-            '<path d="M52 58l-14 20h11l-4 16 18-22H51l1-14z" fill="#facc15" stroke="#fbbf24" stroke-width="1.2" stroke-linejoin="round"/>' +
-            '</svg>';
-
-          temp.textContent = '22°C';
-          toggleHeatIcon(22);
-          condition.innerHTML = 'Sensação de <strong>19°C</strong> · Rajadas de vento fortes';
-          nowLabel.textContent = 'Agora · Chuva';
-        } else {
-          badge.classList.remove('sun');
-          nowLabel.textContent = 'Agora';
-        }
-      }
-
-      // Primeira atualização com um pequeno atraso, para o marcador
-      // "Agora" deslizar até a posição certa como uma animação de abertura.
-      setTimeout(function () {
-        updateClock();
-        setInterval(updateClock, 30000);
-      }, 1000);
-    })();
-
     // Usa a Geolocalização nativa do navegador (sem API externa de clima).
     // Assim o app já sabe onde o usuário está, direto pelo GPS/rede do celular.
     (function () {
@@ -2295,11 +516,52 @@
       const searchInput = document.getElementById('citySearchInput');
       const searchBtn = document.getElementById('citySearchBtn');
       const searchMsg = document.getElementById('citySearchMsg');
+      const ui = window.MeteorologyUI;
+      let locationVersion = 0;
+      let geolocationVersion = 0;
+      let currentRequest = 0;
 
       // Dispara todas as buscas de dados reais de uma vez, seja pelo GPS
       // ou por uma cidade digitada manualmente — funciona pra qualquer
       // lugar do Brasil (ou do mundo), não é fixo em nenhuma região.
       function loadAllWeatherData(lat, lon, cityOverride, stateOverride) {
+        locationVersion++;
+        window.realWeatherActive = false;
+        if (window.SkyTheme) window.SkyTheme.clear();
+        window.officialAlertActive = false;
+        window.hourlyWeatherReady = false;
+        window.dailyForecast = null;
+        window.lastCurrentConditions = null;
+        window.weatherTimeZone = undefined;
+        window.currentCity = null;
+        window.currentState = null;
+        window.dispatchEvent(new Event("weather-location-change"));
+        if (civilDefenseInterval) clearInterval(civilDefenseInterval);
+        document.body.dataset.weatherState = 'loading';
+        document.getElementById('currentWeather').dataset.view = 'current';
+        document.getElementById('currentTitle').textContent = 'Agora';
+        document.getElementById('backToNowBtn').style.display = 'none';
+        ['tempValue','humidityValue','windValue','rainValue'].forEach(function (id) { document.getElementById(id).textContent = '—'; });
+        document.getElementById('weatherIcon').hidden = true;
+        document.getElementById('heatIcon').style.display = 'none';
+        document.getElementById('airQuality').style.display = 'none';
+        document.getElementById('alertBadge').className = 'alert-badge loading';
+        document.getElementById('alertBadge').textContent = 'Consultando previsão';
+        document.getElementById('conditionText').textContent = 'Buscando as condições para esta localização…';
+        document.getElementById('liveSource').textContent = 'Conectando à Open-Meteo…';
+        document.getElementById('hourScroll').innerHTML = '<p class="empty-weather">Carregando as próximas horas…</p>';
+        document.getElementById('trackBg').innerHTML = '';
+        document.getElementById('nowMarker').hidden = true;
+        document.getElementById('dayList').innerHTML = '<div class="day-loading" id="dayLoading">Carregando os próximos dias…</div>';
+        document.getElementById('dayList').classList.remove('expanded');
+        document.getElementById('seeMoreDaysBtn').style.display = 'none';
+        document.getElementById('seeMoreDaysBtn').textContent = 'Ver 15 dias completos';
+        document.getElementById('seeMoreDaysBtn').setAttribute('aria-expanded','false');
+        document.getElementById('forecastTipBox').classList.remove('inmet','severe');
+        setForecastTipText('Consultando as condições e os avisos desta região…');
+        document.getElementById('tipSource').style.display = 'none';
+        ['currentWeather','hourlyForecast','dailyForecast'].forEach(function (id) { document.getElementById(id).setAttribute('aria-busy','true'); });
+        coordsEl.textContent = 'Lat ' + lat.toFixed(3) + ' · Lon ' + lon.toFixed(3);
         window.appLocation = { lat: lat, lon: lon };
         fetchRealWeather(lat, lon);
         fetchAirQuality(lat, lon);
@@ -2321,6 +583,7 @@
       function startCivilDefensePolling(city, state) {
         window.currentCity = city;
         window.currentState = state;
+        window.dispatchEvent(new Event("weather-location-change"));
 
         checkCelebrationMode(city, state);
 
@@ -2353,7 +616,12 @@
 
       function doManualSearch() {
         const q = searchInput.value.trim();
-        if (!q) return;
+        if (!q) { searchMsg.textContent = 'Digite o nome de uma cidade.'; searchInput.focus(); return; }
+        if (searchBtn.disabled) return;
+        geolocationVersion++;
+        searchBtn.disabled = true;
+        searchBtn.textContent = 'Buscando…';
+        manualBox.setAttribute('aria-busy','true');
         searchMsg.textContent = 'Buscando...';
 
         fetch('https://geocoding-api.open-meteo.com/v1/search?name=' +
@@ -2366,14 +634,15 @@
               return;
             }
             searchMsg.textContent = '';
-            manualBox.style.display = 'none';
+            manualBox.style.display = 'flex';
             statusEl.textContent = 'Local escolhido manualmente';
             const stateAbbr = BR_STATE_ABBR[r.admin1] || r.admin1 || '';
             loadAllWeatherData(r.latitude, r.longitude, r.name, stateAbbr);
           })
           .catch(function () {
-            searchMsg.textContent = 'Não foi possível buscar agora — tente de novo';
-          });
+            searchMsg.textContent = 'Não foi possível buscar agora. Tente novamente.';
+          })
+          .finally(function () { searchBtn.disabled = false; searchBtn.textContent = 'Buscar'; manualBox.setAttribute('aria-busy','false'); });
       }
 
       if (searchBtn) searchBtn.addEventListener('click', doManualSearch);
@@ -2386,64 +655,55 @@
       const changeBtn = document.getElementById('changeLocationBtn');
       if (changeBtn && manualBox) {
         changeBtn.addEventListener('click', function () {
-          manualBox.style.display = manualBox.style.display === 'none' ? 'flex' : 'none';
+          manualBox.style.display = 'flex';
           if (manualBox.style.display === 'flex' && searchInput) searchInput.focus();
         });
       }
 
-      if (!('geolocation' in navigator)) {
-        statusEl.textContent = 'Geolocalização não suportada';
-        if (manualBox) manualBox.style.display = 'flex';
-        return;
-      }
-
-      statusEl.textContent = 'Localizando...';
-
-      navigator.geolocation.getCurrentPosition(
-        function (position) {
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
-
+      function requestLocation() {
+        const attempt = ++geolocationVersion;
+        if (!('geolocation' in navigator)) { statusEl.textContent = 'Localização indisponível. Busque uma cidade.'; return; }
+        statusEl.textContent = 'Obtendo sua localização…';
+        navigator.geolocation.getCurrentPosition(function (position) {
+          if (attempt !== geolocationVersion) return;
+          statusEl.textContent = 'Localização do dispositivo';
           tagEl.classList.add('locating');
-          tagEl.innerHTML =
-            '<span class="pulse"></span><span id="locationStatus">GPS ativo</span>';
-
-          coordsEl.textContent =
-            'Lat ' + lat.toFixed(4) + ' · Lon ' + lon.toFixed(4);
-
-          loadAllWeatherData(lat, lon);
-        },
-        function (error) {
-          if (error.code === error.PERMISSION_DENIED) {
-            statusEl.textContent = 'Permissão negada · busque sua cidade abaixo';
-          } else {
-            statusEl.textContent = 'Não foi possível obter GPS · busque sua cidade abaixo';
-          }
-          if (manualBox) manualBox.style.display = 'flex';
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
-        }
-      );
+          cityEl.textContent = 'Sua localização';
+          loadAllWeatherData(position.coords.latitude, position.coords.longitude);
+        }, function () {
+          if (attempt !== geolocationVersion) return;
+          statusEl.textContent = 'Não foi possível usar o GPS. Busque uma cidade.';
+          searchInput.focus();
+        }, {enableHighAccuracy:false, timeout:10000, maximumAge:60000});
+      }
+      document.getElementById('useLocationBtn').addEventListener('click', requestLocation);
+      statusEl.textContent = 'Busque uma cidade ou use sua localização';
 
       // Busca a temperatura e condição REAIS de agora, usando as coordenadas
       // do GPS. A Open-Meteo é gratuita, não exige chave e responde direto
       // pro navegador — continua tudo em um site estático, sem servidor.
       function fetchRealWeather(lat, lon) {
+        const requestVersion = locationVersion;
+        const refreshVersion = ++currentRequest;
+        const refreshButton = document.getElementById('refreshNowBtn');
+        refreshButton.disabled = true;
+        refreshButton.classList.add('spinning');
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
-          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability,precipitation,cloud_cover,weather_code,is_day' +
-          '&daily=sunrise,sunset&forecast_days=1' +
+          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,cloud_cover,weather_code,is_day' +
+          '&hourly=precipitation_probability&daily=sunrise,sunset&forecast_days=1' +
           '&timezone=auto';
 
         fetch(url)
           .then(function (res) { return res.json(); })
           .then(function (data) {
+            if (requestVersion !== locationVersion) return;
             const c = data.current;
-            if (!c) return;
+            if (!c || !ui.number(c.temperature_2m)) throw new Error('Condições atuais indisponíveis');
+            if (refreshVersion !== currentRequest || document.getElementById('currentWeather').dataset.view === 'forecast') return;
+            window.weatherTimeZone = data.timezone;
+            ui.updateClock();
 
             const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
             const drizzleCodes = [51, 53, 55, 56, 57];
@@ -2482,7 +742,8 @@
               isCloudyNow = !isRainingNow && !isSnowingNow && !isClearNow && !isPartlyCloudyNow;
             }
 
-            const rainChance = c.precipitation_probability != null ? c.precipitation_probability : (isRainingNow ? 90 : 5);
+            const hourIndex = ui.hourlyIndex(data.hourly && data.hourly.time, data.timezone);
+            const rainChance = hourIndex >= 0 && data.hourly.precipitation_probability ? data.hourly.precipitation_probability[hourIndex] : null;
 
             // Dia ou noite de verdade, usando a flag oficial da API (mais preciso)
             let isNight = false;
@@ -2498,30 +759,31 @@
 
             // Manhã ou tarde (só importa quando não é noite) — usa a
             // hora real do celular.
-            const isMorning = new Date().getHours() < 12;
+            const isMorning = Number(ui.localISO(data.timezone).slice(11,13)) < 12;
 
             document.getElementById('tempValue').textContent =
-              Math.round(c.temperature_2m) + '°C';
+              ui.format(c.temperature_2m, '°');
             toggleHeatIcon(c.temperature_2m);
 
             let condText = 'Sem chuva no momento';
-            if (isDrizzleNow) condText = 'Garoa no momento';
+            if (isSnowingNow) condText = 'Neve no momento';
+            else if (isDrizzleNow) condText = 'Garoa no momento';
             else if (isRainingNow) condText = 'Chuva no momento';
             else if (isCloudyNow) condText = cloudCover != null ? ('Nublado (' + Math.round(cloudCover) + '% de nuvens)') : 'Tempo nublado';
             else if (isPartlyCloudyNow) condText = cloudCover != null ? ((isNight ? 'Poucas nuvens' : 'Sol entre nuvens') + ' (' + Math.round(cloudCover) + '% de nuvens)') : (isNight ? 'Poucas nuvens' : 'Sol entre nuvens');
             else if (cloudCover != null) condText = 'Céu limpo (' + Math.round(cloudCover) + '% de nuvens)';
 
             document.getElementById('conditionText').innerHTML =
-              'Sensação de <strong>' + Math.round(c.apparent_temperature) + '°C</strong> · ' + condText;
+              'Sensação de <strong>' + ui.format(c.apparent_temperature, '°') + '</strong> · ' + condText;
 
             document.getElementById('humidityValue').textContent =
-              Math.round(c.relative_humidity_2m) + '%';
+              ui.format(c.relative_humidity_2m, '%');
 
             document.getElementById('windValue').textContent =
-              Math.round(c.wind_speed_10m) + 'km/h';
+              ui.format(c.wind_speed_10m, ' km/h');
 
             document.getElementById('rainValue').textContent =
-              Math.round(rainChance) + '%';
+              ui.format(rainChance, '%');
 
             const badge = document.getElementById('alertBadge');
             const nowLabel = document.getElementById('nowLabel');
@@ -2529,6 +791,7 @@
 
             // A partir daqui, o dado real manda no fundo/ícone/badge —
             // a simulação por horário para de interferir.
+            icon.hidden = false;
             window.realWeatherActive = true;
             document.body.classList.remove('sunny', 'morning', 'cloudy', 'partly', 'night-clear', 'snowy', 'thunder');
             if (isSnowingNow) document.body.classList.add('snowy');
@@ -2537,12 +800,7 @@
             else if (isCloudyNow) document.body.classList.add('cloudy');
             if (isThunderNow) document.body.classList.add('thunder');
 
-            setBackgroundState(
-              isSnowingNow ? 'snowy' :
-              isClearNow ? (isNight ? 'night' : (isMorning ? 'morning' : 'sunny')) :
-              isPartlyCloudyNow ? (isNight ? 'night' : 'partly') :
-              isCloudyNow ? 'cloudy' : 'default'
-            );
+            if (window.SkyTheme) window.SkyTheme.update(data);
 
             // Reseta o badge pra classe base — cada ramo abaixo só
             // adiciona a classe de estilo que precisa.
@@ -2753,8 +1011,13 @@
             const sourceEl = document.getElementById('liveSource');
             if (sourceEl) {
               sourceEl.classList.add('on');
-              sourceEl.textContent = 'Temperatura real · atualizado agora';
+              sourceEl.textContent = 'Open-Meteo · consultado às ' + ui.localISO(data.timezone).slice(11,16) + ' (hora local)';
+              document.getElementById('currentWeather').setAttribute('aria-busy','false');
+              document.body.dataset.weatherState = 'ready';
+              document.getElementById('nowLabel').textContent = 'Agora';
             }
+
+            window.lastCurrentConditions = {current:c, rainChance:rainChance};
 
             // Alerta calculado a partir dos dados reais (Open-Meteo), pra
             // a dica nunca ficar parada mesmo se o INMET não responder.
@@ -2765,9 +1028,16 @@
             }
           })
           .catch(function () {
+            if (requestVersion !== locationVersion || refreshVersion !== currentRequest) return;
+            document.getElementById('currentWeather').setAttribute('aria-busy','false');
+            document.body.dataset.weatherState = 'error';
             const sourceEl = document.getElementById('liveSource');
-            if (sourceEl) sourceEl.textContent = 'Não foi possível buscar dados reais agora';
-          });
+            if (sourceEl) { sourceEl.classList.remove('on'); sourceEl.textContent = 'Não foi possível atualizar. Tente novamente.'; }
+            if (!window.realWeatherActive) {
+              document.getElementById('alertBadge').textContent = 'Dados indisponíveis';
+              document.getElementById('conditionText').textContent = 'Confira sua conexão ou busque outra cidade.';
+            }
+          }).finally(function () { if (refreshVersion === currentRequest) { refreshButton.disabled = false; refreshButton.classList.remove('spinning'); } });
       }
 
       function updateLocalAlertTip(c, rainChance) {
@@ -2784,10 +1054,10 @@
           text = '<strong>Alerta:</strong> chuva forte / tempestade no momento — evite áreas de risco e alagamentos.';
           isSevere = true;
         } else if (c.wind_speed_10m >= 40) {
-          text = '<strong>Alerta:</strong> ventos fortes agora (' + Math.round(c.wind_speed_10m) + 'km/h) — cuidado com objetos soltos e árvores.';
+          text = '<strong>Alerta:</strong> ventos fortes agora (' + Math.round(c.wind_speed_10m) + ' km/h) — cuidado com objetos soltos e árvores.';
           isSevere = true;
         } else if (rainChance >= 70) {
-          text = '<strong>Fique atento:</strong> ' + Math.round(rainChance) + '% de chance de chuva forte nas próximas horas.';
+          text = '<strong>Fique atento:</strong> ' + Math.round(rainChance) + '% de chance de chuva neste horário.';
         } else if (c.temperature_2m >= 35) {
           text = '<strong>Alerta:</strong> calor intenso (' + Math.round(c.temperature_2m) + '°C) — hidrate-se e evite exposição prolongada ao sol.';
           isSevere = true;
@@ -2795,7 +1065,7 @@
           text = '<strong>Alerta:</strong> frio intenso (' + Math.round(c.temperature_2m) + '°C) — agasalhe-se bem.';
           isSevere = true;
         } else {
-          text = 'Sem risco relevante no momento, com base nos dados atuais.';
+          text = 'Nenhum destaque automático nos dados consultados.';
         }
 
         setForecastTipText(text);
@@ -2807,9 +1077,10 @@
         }
       }
 
-      // Qualidade do ar — Níveis Oficiais do IQAr (indicador simplificado),
+      // Qualidade do ar — escala US AQI retornada pelo provedor,
       // mesmas coordenadas do GPS, sem chave de API.
       function fetchAirQuality(lat, lon) {
+        const requestVersion = locationVersion;
         const url =
           'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat +
           '&longitude=' + lon + '&current=us_aqi&timezone=auto';
@@ -2817,26 +1088,14 @@
         fetch(url)
           .then(function (res) { return res.json(); })
           .then(function (data) {
+            if (requestVersion !== locationVersion) return;
             const aqi = data.current && data.current.us_aqi;
             if (aqi == null) return;
 
-            let n, label, desc, color;
-            if (aqi <= 40) {
-              n = 'N1'; label = 'Boa'; color = '#4ade80';
-              desc = 'Condições adequadas e seguras para a saúde.';
-            } else if (aqi <= 80) {
-              n = 'N2'; label = 'Moderada'; color = '#fbbf24';
-              desc = 'Aceitável, mas grupos sensíveis podem ter sintomas leves.';
-            } else if (aqi <= 120) {
-              n = 'N3'; label = 'Ruim'; color = '#fb923c';
-              desc = 'Efeitos negativos para grupos sensíveis e população em geral.';
-            } else if (aqi <= 200) {
-              n = 'N4'; label = 'Muito Ruim'; color = '#f87171';
-              desc = 'Agravamento de sintomas de saúde.';
-            } else {
-              n = 'N5'; label = 'Péssima'; color = '#f472b6';
-              desc = 'Condições críticas de emergência sanitária.';
-            }
+            const category = ui.usAQI(aqi);
+            if (!category) return;
+            const label = category.label, color = category.color;
+            const desc = 'US AQI · Open-Meteo / CAMS';
 
             const box = document.getElementById('airQuality');
             const valueEl = document.getElementById('aqiValue');
@@ -2845,18 +1104,20 @@
             const dotEl = document.getElementById('aqiDot');
 
             valueEl.textContent = Math.round(aqi);
-            labelEl.textContent = n + ' · ' + label;
+            labelEl.textContent = label;
             if (descEl) descEl.textContent = desc;
             dotEl.style.background = color;
             box.style.display = 'flex';
           })
-          .catch(function () { /* silencioso: card de AQI só some se não vier */ });
+          .catch(function () {
+            if (requestVersion !== locationVersion) return; /* silencioso: card de AQI só some se não vier */ });
       }
 
       // Descobre o nome real da cidade/estado a partir das coordenadas
       // (geocodificação reversa gratuita, sem chave). Assim o app funciona
       // pra qualquer cidade automaticamente, sem precisar editar o código.
       function fetchCityName(lat, lon) {
+        const requestVersion = locationVersion;
         const url =
           'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' +
           lat + '&longitude=' + lon + '&localityLanguage=pt';
@@ -2864,6 +1125,7 @@
         fetch(url)
           .then(function (res) { return res.json(); })
           .then(function (data) {
+            if (requestVersion !== locationVersion) return;
             const cityEl = document.getElementById('cityName');
             if (!cityEl) return;
 
@@ -2880,6 +1142,7 @@
             }
           })
           .catch(function () {
+            if (requestVersion !== locationVersion) return;
             const cityEl = document.getElementById('cityName');
             if (cityEl) cityEl.textContent = 'Sua localização';
           });
@@ -2892,13 +1155,15 @@
       // aviso pra região), o texto padrão da dica continua no lugar,
       // sem quebrar nada.
       function fetchCivilDefenseAlert(city, state) {
+        const requestVersion = locationVersion;
         const cityTag = city + ' - ' + state;
         const stateTag = '- ' + state + ' (';
 
         fetch('https://apiprevmet3.inmet.gov.br/avisos/ativos')
           .then(function (res) { return res.json(); })
           .then(function (list) {
-            if (!Array.isArray(list)) return;
+            if (requestVersion !== locationVersion) return;
+            if (!Array.isArray(list)) throw new Error('Avisos indisponíveis');
 
             // 1) tenta achar um aviso que cite a cidade exata.
             let match = list.find(function (item) {
@@ -2909,6 +1174,10 @@
             // 2) se não achou, tenta um aviso que cubra o estado
             // (a maioria dos avisos lista regiões, não toda cidade).
             if (!match) {
+              document.getElementById('forecastTipBox').classList.remove('inmet', 'severe');
+              window.officialAlertActive = false;
+              if (window.lastCurrentConditions) updateLocalAlertTip(window.lastCurrentConditions.current, window.lastCurrentConditions.rainChance);
+              else setForecastTipText('Nenhum aviso do INMET encontrado nesta consulta.');
               match = list.find(function (item) {
                 return JSON.stringify(item).indexOf(stateTag) !== -1;
               });
@@ -2924,7 +1193,7 @@
               if (sourceEl) {
                 sourceEl.style.display = 'flex';
                 sourceEl.innerHTML =
-                  '<span class="tip-dot"></span> INMET checado às ' + nowTime() + ' · sem aviso oficial — mostrando alerta calculado';
+                  '<span class="tip-dot"></span> INMET checado às ' + nowTime() + ' · nenhum aviso encontrado nesta consulta';
               }
               return;
             }
@@ -2942,15 +1211,15 @@
             window.officialAlertActive = true;
 
             const lead = isRegional
-              ? 'Aviso oficial (INMET / Defesa Civil) para ' + state + ':'
-              : 'Aviso oficial (INMET / Defesa Civil):';
+              ? 'Aviso do INMET para o estado de ' + ui.escapeHTML(state) + ':'
+              : 'Aviso do INMET:';
 
             const tipBox = document.querySelector('.forecast-tip');
 
             if (tipBox) tipBox.classList.add('inmet', 'severe');
             setForecastTipText(
               '<strong>' + lead + '</strong> ' +
-              String(desc).substring(0, 220)
+              ui.escapeHTML(String(desc).substring(0, 220))
             );
             if (sourceEl) {
               sourceEl.style.display = 'flex';
@@ -2959,12 +1228,16 @@
             }
           })
           .catch(function () {
+            if (requestVersion !== locationVersion) return;
             window.officialAlertActive = false;
+            document.getElementById('forecastTipBox').classList.remove('inmet', 'severe');
+            if (window.lastCurrentConditions) updateLocalAlertTip(window.lastCurrentConditions.current, window.lastCurrentConditions.rainChance);
+            else setForecastTipText('Não foi possível consultar os avisos desta região. Tente atualizar.');
             const sourceElErr = document.getElementById('tipSource');
             if (sourceElErr) {
               sourceElErr.style.display = 'flex';
               sourceElErr.innerHTML =
-                '<span class="tip-dot" style="background:#f87171;"></span> INMET indisponível às ' + nowTime() + ' · mostrando alerta calculado';
+                '<span class="tip-dot" style="background:#f87171;"></span> INMET indisponível às ' + nowTime() + ' · consulta não concluída';
             }
           });
       }
@@ -2977,6 +1250,7 @@
       // Linha do tempo de hoje (pílulas de horário + faixas da barra) com
       // dados reais por hora, em vez de valores fixos.
       function fetchHourlyTimeline(lat, lon) {
+        const requestVersion = locationVersion;
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
@@ -2987,16 +1261,11 @@
         const partlyCodes = [2];
         const scaleStart = 6, scaleEnd = 24;
 
-        function kindOf(code) {
-          if (rainCodes.indexOf(code) !== -1) return 'rain';
-          if (clearCodes.indexOf(code) !== -1) return 'sun';
-          if (partlyCodes.indexOf(code) !== -1) return 'partly';
-          return 'cloudy';
-        }
+        function kindOf(code) { return ui.weatherKind(code); }
 
         function miniIconHTML(kind, delay, isDay) {
           const isNight = isDay === 0;
-          if (kind === 'rain') {
+          if (kind === 'rain' || kind === 'thunder') {
             return '<div class="mini-icon rain" style="--delay:' + delay + 's;">' +
               '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
               '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z" fill="#60a5fa"/></svg>' +
@@ -3014,7 +1283,7 @@
               '<circle cx="9" cy="9" r="3.4" fill="#fbbf24" opacity="0.9"/>' +
               '<path d="M7 17a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 17H7z" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" fill="rgba(203,213,225,0.15)"/></svg></div>';
           }
-          if (kind === 'cloudy') {
+          if (kind === 'cloudy' || kind === 'fog' || kind === 'snow' || kind === 'unknown') {
             return '<div class="mini-icon">' +
               '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
               '<path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#cbd5e1" stroke-width="1.8" stroke-linejoin="round"/></svg></div>';
@@ -3035,8 +1304,9 @@
         fetch(url)
           .then(function (res) { return res.json(); })
           .then(function (data) {
+            if (requestVersion !== locationVersion) return;
             const h = data.hourly;
-            if (!h || !h.time) return;
+            if (!h || !h.time || !h.weather_code || !h.temperature_2m) throw new Error('Previsão por hora indisponível');
 
             // As 24 primeiras posições são o dia de hoje (timezone=auto já
             // devolve hora local do lugar detectado).
@@ -3044,7 +1314,12 @@
             const temps = h.temperature_2m.slice(0, 24);
 
             // ---- Pílulas de horário (próximas 14 horas reais) ----
-            const currentHour = new Date().getHours();
+            const currentHour = ui.hourlyIndex(h.time, data.timezone);
+            if (currentHour < 0) throw new Error('Horário atual indisponível');
+            window.weatherTimeZone = data.timezone;
+            window.hourlyWeatherReady = true;
+            ui.updateClock();
+            document.getElementById('hourlyForecast').setAttribute('aria-busy','false');
             const scroll = document.getElementById('hourScroll');
             if (scroll) {
               scroll.innerHTML = '';
@@ -3061,11 +1336,13 @@
                 const isDayFlag = h.is_day ? h.is_day[targetIndex] : 1;
 
                 const pill = document.createElement('div');
-                pill.className = 'hour-pill';
+                pill.className = 'hour-pill' + (i === 0 ? ' is-current' : '');
+                const labels = {sun:'Céu limpo',rain:'Chuva',thunder:'Tempestade',partly:'Parcialmente nublado',cloudy:'Nublado',fog:'Nevoeiro',snow:'Neve',unknown:'Condição indisponível'};
+                pill.setAttribute('aria-label', hrStr + ', ' + ui.format(temp, ' graus') + ', ' + labels[kind]);
                 pill.innerHTML =
                   '<div class="hour-time">' + hrStr + '</div>' +
                   miniIconHTML(kind, -(i * 0.4), isDayFlag) +
-                  '<div class="hour-temp">' + Math.round(temp) + '°</div>';
+                  '<div class="hour-temp">' + ui.format(temp, '°') + '</div>';
                 scroll.appendChild(pill);
               }
             }
@@ -3075,32 +1352,34 @@
             if (track) {
               track.innerHTML = '';
               let runStart = scaleStart;
-              let runIsRain = kindOf(codes[scaleStart]) === 'rain';
+              let runKind = kindOf(codes[scaleStart]);
 
-              function pushSegment(hStart, hEndExclusive, isRain) {
+              function pushSegment(hStart, hEndExclusive, kind) {
                 const left = (hStart - scaleStart) / (scaleEnd - scaleStart) * 100;
                 const width = (hEndExclusive - hStart) / (scaleEnd - scaleStart) * 100;
                 const seg = document.createElement('div');
-                seg.className = 'segment ' + (isRain ? 'segment-rain' : 'segment-sun');
+                seg.className = 'segment segment-' + kind;
                 seg.style.left = left + '%';
                 seg.style.width = width + '%';
                 track.appendChild(seg);
               }
 
               for (let hr = scaleStart + 1; hr <= scaleEnd; hr++) {
-                const isRain = hr < scaleEnd ? kindOf(codes[hr]) === 'rain' : runIsRain;
-                if (isRain !== runIsRain || hr === scaleEnd) {
-                  pushSegment(runStart, hr, runIsRain);
+                const kind = hr < scaleEnd ? kindOf(codes[hr]) : runKind;
+                if (kind !== runKind || hr === scaleEnd) {
+                  pushSegment(runStart, hr, runKind);
                   runStart = hr;
-                  runIsRain = isRain;
+                  runKind = kind;
                 }
               }
             }
           })
-          .catch(function () { /* mantém a linha do tempo padrão, sem quebrar nada */ });
+          .catch(function () {
+            if (requestVersion !== locationVersion) return; document.getElementById('hourlyForecast').setAttribute('aria-busy','false'); document.getElementById('hourScroll').innerHTML = '<p class="empty-weather">Não foi possível carregar os horários. Tente novamente.</p>'; });
       }
 
       function fetch15DayForecast(lat, lon) {
+        const requestVersion = locationVersion;
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
@@ -3130,12 +1409,16 @@
           '<circle cx="9" cy="9" r="3.4" fill="#fbbf24" opacity="0.9"/>' +
           '<path d="M7 17a4 4 0 01.4-8 5 5 0 019.6 1.6A3.5 3.5 0 0116.5 17H7z" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" fill="rgba(203,213,225,0.15)"/></svg></div>';
 
+        const cloudySvg = '<div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 15a4.5 4.5 0 01.5-9 6 6 0 0111.4 2A4 4 0 0117 15H6z" stroke="#cbd5e1" stroke-width="1.8" stroke-linejoin="round"/></svg></div>';
+
         fetch(url)
           .then(function (res) { return res.json(); })
           .then(function (data) {
+            if (requestVersion !== locationVersion) return;
             const d = data.daily;
+            document.getElementById('dailyForecast').setAttribute('aria-busy','false');
             const list = document.getElementById('dayList');
-            if (!d || !list) return;
+            if (!d || !d.time || !d.time.length || !list) throw new Error('Previsão diária indisponível');
 
             // Guarda os dados pra os cliques nos dias usarem depois.
             window.dailyForecast = d;
@@ -3148,20 +1431,23 @@
               const dayMonth = date.getDate() + '/' + (date.getMonth() + 1);
               const isRain = rainCodes.indexOf(d.weather_code[i]) !== -1;
               const isPartly = partlyCodes.indexOf(d.weather_code[i]) !== -1;
-              const rainPct = Math.round(d.precipitation_probability_max[i] || 0);
+              const rainPct = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
 
               const row = document.createElement('button');
               row.type = 'button';
               row.className = i === 0 ? 'day-row today' : 'day-row';
               if (i >= 5) row.className += ' extra-day';
               row.dataset.index = i;
+              row.setAttribute('aria-pressed','false');
+              row.setAttribute('aria-label', weekday + ', ' + dayMonth + '. Mínima ' + ui.format(d.temperature_2m_min[i], ' graus') + ', máxima ' + ui.format(d.temperature_2m_max[i], ' graus') + '. Chuva ' + ui.format(rainPct, '%') + '. Ver previsão.');
               row.innerHTML =
                 '<div class="day-name">' + weekday + '<span>' + dayMonth + '</span></div>' +
-                '<div class="day-icon">' + (isRain ? rainSvg : (isPartly ? partlySvg : sunSvg)) + '</div>' +
-                '<div class="day-rain">' + rainPct + '%</div>' +
+                '<div class="day-icon">' + (isRain ? rainSvg : (isPartly ? partlySvg : ([0,1].includes(d.weather_code[i]) ? sunSvg : cloudySvg))) + '</div>' +
+                '<div class="day-rain">' + ui.format(rainPct, '%') + '</div>' +
                 '<div class="day-temps">' +
-                '<span class="day-max">' + Math.round(d.temperature_2m_max[i]) + '°</span>' +
-                '<span class="day-min">' + Math.round(d.temperature_2m_min[i]) + '°</span>' +
+                '<span class="day-max">' + ui.format(d.temperature_2m_max[i], '°') + '</span>' +
+                '<span class="day-min">' + ui.format(d.temperature_2m_min[i], '°') + '</span>' +
+                ui.temperatureRange(d.temperature_2m_min[i], d.temperature_2m_max[i], d.temperature_2m_min, d.temperature_2m_max) +
                 '</div>';
 
               row.addEventListener('click', function () {
@@ -3175,6 +1461,8 @@
             if (seeMoreBtn && d.time.length > 5) seeMoreBtn.style.display = 'block';
           })
           .catch(function () {
+            if (requestVersion !== locationVersion) return;
+            document.getElementById('dailyForecast').setAttribute('aria-busy','false');
             const loading = document.getElementById('dayLoading');
             if (loading) loading.textContent = 'Não foi possível carregar a previsão de 15 dias';
           });
@@ -3185,6 +1473,11 @@
       function showDayPreview(i, weekday, dayMonth) {
         const d = window.dailyForecast;
         if (!d) return;
+        document.getElementById('currentWeather').dataset.view = 'forecast';
+        document.getElementById('currentWeather').setAttribute('aria-busy','false');
+        document.getElementById('currentTitle').textContent = 'Máxima prevista';
+        document.getElementById('currentDate').textContent = weekday + ', ' + dayMonth;
+        document.getElementById('weatherIcon').hidden = false;
 
         const rainCodesPreview = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
         const clearCodesPreview = [0, 1];
@@ -3193,12 +1486,13 @@
         const isRain = rainCodesPreview.indexOf(code) !== -1;
         const isPartly = partlyCodesPreview.indexOf(code) !== -1;
         const isClear = clearCodesPreview.indexOf(code) !== -1;
-        const tmax = Math.round(d.temperature_2m_max[i]);
-        const tmin = Math.round(d.temperature_2m_min[i]);
-        const rainPct = Math.round(d.precipitation_probability_max[i] || 0);
+        const tmax = d.temperature_2m_max[i];
+        const tmin = d.temperature_2m_min[i];
+        const rainPct = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
 
         document.querySelectorAll('.day-row').forEach(function (r) {
           r.classList.toggle('selected', Number(r.dataset.index) === i);
+          r.setAttribute('aria-pressed',String(Number(r.dataset.index) === i));
         });
 
         const badge = document.getElementById('alertBadge');
@@ -3240,19 +1534,31 @@
             'fill="#cbd5e1" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/></svg>';
         }
 
-        temp.textContent = tmax + '°C';
+        temp.textContent = ui.format(tmax, '°');
         toggleHeatIcon(tmax);
         condition.innerHTML =
-          'Mínima de <strong>' + tmin + '°C</strong> · ' + rainPct + '% de chance de chuva';
+          'Mínima de <strong>' + ui.format(tmin, '°') + '</strong> · Chance de chuva: ' + ui.format(rainPct, '%');
 
-        if (backBtn) backBtn.style.display = 'inline-block';
+        if (backBtn) { backBtn.style.display = 'inline-block'; backBtn.focus({preventScroll:true}); }
+        document.getElementById('currentWeather').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block:'nearest'});
       }
 
       // Volta o card principal pro clima ao vivo de agora (some a prévia
       // de um dia futuro e restaura o que a Open-Meteo tinha mandado).
       function restoreLiveWeather() {
+        document.getElementById('currentWeather').dataset.view = 'current';
+        document.getElementById('currentWeather').setAttribute('aria-busy','true');
+        document.getElementById('currentTitle').textContent = 'Agora';
+        document.getElementById('tempValue').textContent = '—';
+        document.getElementById('weatherIcon').hidden = true;
+        document.getElementById('heatIcon').style.display = 'none';
+        document.getElementById('alertBadge').className = 'alert-badge loading';
+        document.getElementById('alertBadge').textContent = 'Atualizando condições';
+        document.getElementById('conditionText').textContent = 'Consultando a previsão atual…';
+        ui.updateClock();
         document.querySelectorAll('.day-row.selected').forEach(function (r) {
           r.classList.remove('selected');
+          r.setAttribute('aria-pressed','false');
         });
 
         const backBtn = document.getElementById('backToNowBtn');
@@ -3273,6 +1579,7 @@
           seeMoreBtn.addEventListener('click', function () {
             const expanded = dayList.classList.toggle('expanded');
             seeMoreBtn.textContent = expanded ? 'Ver menos' : 'Ver 15 dias completos';
+            seeMoreBtn.setAttribute('aria-expanded',String(expanded));
           });
         }
 
@@ -3281,7 +1588,8 @@
           refreshBtn.addEventListener('click', function () {
             if (!window.appLocation) return;
             refreshBtn.classList.add('spinning');
-            setTimeout(function () { refreshBtn.classList.remove('spinning'); }, 700);
+            fetch15DayForecast(window.appLocation.lat, window.appLocation.lon);
+            fetchHourlyTimeline(window.appLocation.lat, window.appLocation.lon);
 
             fetchRealWeather(window.appLocation.lat, window.appLocation.lon);
             fetchAirQuality(window.appLocation.lat, window.appLocation.lon);
@@ -3350,12 +1658,13 @@
         <h3 style="color: #fff; font-size: 0.85rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 4px; text-transform: uppercase;">Transmissão de Emergência</h3>
         <p id="global-alert-text" style="color: #fff; font-size: 0.95rem; line-height: 1.4; margin: 0; font-weight: 500;"></p>
       </div>
-      <button id="global-alert-play" class="audio-play-btn" style="display: none;">
-        > Sintonizar
+      <button type="button" id="global-alert-play" aria-pressed="false" class="audio-play-btn" style="display: none;">
+        Tocar áudio
       </button>
+      <p id="audioStatus" role="status"></p>
     </div>
   </div>
-  <video id="global-audio-player" style="display:none;"></video>
+  <audio id="global-audio-player" preload="none" hidden></audio>
   <style>
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     #global-alert-banner.sev-green { background: rgba(34, 197, 94, 0.9); border-color: #86efac; box-shadow: 0 4px 30px rgba(34, 197, 94, 0.4); }
@@ -3368,72 +1677,9 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <script src="firebase-config.js"></script>
-  <script>
-    function normalizeText(text) {
-      if(!text) return "";
-      return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    }
+  <script src="broadcast.js?v=5"></script>
 
-    firebase.database().ref('global_alert').on('value', function(snapshot) {
-      var data = snapshot.val();
-      var banner = document.getElementById('global-alert-banner');
-      var textEl = document.getElementById('global-alert-text');
-      var playBtn = document.getElementById('global-alert-play');
-      var audioPlayer = document.getElementById('global-audio-player');
-      
-      if (data && data.message) {
-        var target = data.targetCity || "GLOBAL";
-        var sev = data.severity || "red";
-        var audioUrl = data.audioUrl || "";
-        var myCity = (window.currentCity || "") + (window.currentState ? ", " + window.currentState : "");
-        
-        var isGlobal = target === "GLOBAL";
-        var isMyCity = myCity && normalizeText(myCity).indexOf(normalizeText(target)) !== -1;
-        
-        if (isGlobal || isMyCity) {
-          textEl.innerText = data.message;
-          var iconEl = banner.querySelector('.alert-icon');
-          var titleEl = banner.querySelector('h3');
-          
-          if(iconEl && titleEl) {
-            if(sev === "green") {
-              iconEl.innerText = "[ i ]";
-              titleEl.innerText = "INFORMATIVO OFICIAL";
-            } else if(sev === "yellow") {
-              iconEl.innerText = "[ ! ]";
-              titleEl.innerText = "ESTADO DE ATENÇÃO";
-            } else {
-              iconEl.innerText = "[ X ]";
-              titleEl.innerText = "TRANSMISSÃO DE EMERGÊNCIA";
-            }
-          }
-          
-          if (audioUrl) {
-            playBtn.style.display = 'inline-flex';
-            audioPlayer.src = audioUrl;
-            playBtn.onclick = function() {
-              audioPlayer.play().then(function(){
-                console.log("Audio playing");
-              }).catch(function(e) { 
-                alert('ERRO AO TOCAR: ' + e.message + ' | Erro: ' + e.name); 
-              });
-              playBtn.style.display = 'none';
-            };
-          } else {
-            playBtn.style.display = 'none';
-            audioPlayer.pause();
-          }
-
-          banner.className = 'sev-' + sev;
-          banner.style.display = 'block';
-        } else {
-          banner.style.display = 'none';
-        }
-      } else {
-        banner.style.display = 'none';
-      }
-    });
-  </script>
-
+<script src="sky-theme.js?v=4"></script>
+<script src="motion.js?v=5"></script>
 </body>
 </html>
