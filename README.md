@@ -59,3 +59,14 @@ Novas entradas suaves nos cartões, transições na atualização dos valores, f
 O áudio depende de um aviso ativo com `audioUrl` configurado no painel existente. Não toca automaticamente: o visitante usa Tocar áudio / Pausar áudio. O botão permite tentar novamente após falha e a reprodução para se o aviso for removido ou deixar de corresponder à cidade. Não foi consultado nem alterado o aviso remoto nesta entrega.
 
 Verificados em teste isolado: ausência de autoplay, tocar/pausar, falha e recuperação, remoção do aviso e filtro de cidade. Sintaxe e referências locais conferidas. Sem teste visual de navegador nem teste do serviço Firebase remoto.
+
+
+### Transições entre páginas — versão 6
+
+A página inicial e a previsão agora compartilham transições de fade e deslocamento vertical de até 12px, com duração de 220–360ms. A navegação recebe uma transição separada para manter continuidade visual.
+
+Em navegadores com transições nativas entre documentos, o efeito conecta as duas páginas na mesma origem. Nos demais, há uma entrada suave do conteúdo de destino. Nenhum clique é interceptado: links, âncoras, abrir em outra aba e histórico continuam sob controle do navegador, sem atraso artificial. O fundo dinâmico, Three.js e áudio permanecem integrados. Movimento reduzido desativa os efeitos.
+
+Arquivos novos: `page-transitions.css` e `page-transitions.js`, referenciados no cabeçalho das duas páginas. Para atualizar, publique o pacote completo.
+
+Validação desta versão: sintaxe JavaScript, referências locais e lógica de fallback, histórico restaurado e movimento reduzido verificadas. A revisão visual no navegador está pendente: o executável do navegador não estava disponível no ambiente.
