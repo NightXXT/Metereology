@@ -38,6 +38,7 @@
   } catch (_) {}
   const layer = document.createElement('div');
   layer.id = 'skyEffects';layer.setAttribute('aria-hidden','true');
+  layer.dataset.paused = String(document.hidden);
   layer.innerHTML = '<div class="sky-stars"></div><div class="sky-clouds"><i></i><i></i><i></i></div><div class="sky-rain"></div>';
   document.body.prepend(layer);
   const stars = layer.querySelector('.sky-stars'), rain = layer.querySelector('.sky-rain');
@@ -79,6 +80,9 @@
   api.clear = function () {weather=null;try{sessionStorage.removeItem(key);}catch(_){}api.refresh();};
   api.refresh();
   root.addEventListener('load',api.refresh);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)api.refresh();});
+  document.addEventListener('visibilitychange',()=>{
+    layer.dataset.paused = String(document.hidden);
+    if(!document.hidden)api.refresh();
+  });
   setInterval(api.refresh,60000);
 })(typeof window !== 'undefined' ? window : globalThis);

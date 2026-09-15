@@ -12,6 +12,29 @@ body[data-sky-state="night-rain"] { --sky-base:#000; --sky-glow:transparent; }
 body.landing-page[data-sky-state] .atmosphere { background: transparent; }
 body.landing-page[data-sky-state] .atmosphere::after { display:none; }
 #skyEffects { position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 55% 0%,var(--sky-glow),transparent 75%);transition:background 1.8s ease; }
+/* Slow washes of light follow the existing weather palette. Transform-only
+   movement avoids repainting a full-screen background every frame. */
+body[data-sky-state] { --sky-flow-accent:#559cba38; }
+body[data-sky-state="afternoon"] { --sky-flow-accent:#3faae84a; }
+body[data-sky-state="evening"] { --sky-flow-accent:#e8ad8838; }
+body[data-sky-state="day-cloudy"],body[data-sky-state="day-rain"] { --sky-flow-accent:#b2c1cb24; }
+body[data-sky-state^="night"] { --sky-flow-accent:#52669524; }
+#skyEffects::before,#skyEffects::after {
+ content:"";position:absolute;inset:-15%;pointer-events:none;
+ background:radial-gradient(ellipse at 22% 35%,var(--sky-flow-accent),transparent 57%),radial-gradient(ellipse at 78% 70%,var(--sky-glow),transparent 58%);
+ opacity:.75;animation:sky-gradient-flow 26s ease-in-out infinite alternate;
+}
+#skyEffects::after {
+ background:radial-gradient(ellipse at 65% 22%,var(--sky-flow-accent),transparent 55%);
+ opacity:.45;animation-duration:34s;animation-delay:-12s;animation-direction:alternate-reverse;
+}
+body[data-sky-state="night-rain"] #skyEffects::before,
+body[data-sky-state="night-rain"] #skyEffects::after { display:none; }
+#skyEffects[data-paused="true"]::before,#skyEffects[data-paused="true"]::after { animation-play-state:paused; }
+@keyframes sky-gradient-flow {
+ from { transform:translate3d(-6%,-3%,0) scale(1); }
+ to { transform:translate3d(6%,4%,0) scale(1.04); }
+}
 body[data-sky-state] .site-nav, body[data-sky-state] .container, body[data-sky-state] main, body[data-sky-state] footer { position:relative;z-index:1; }
 body[data-sky-state] .site-nav { border-bottom-color:#d7e7f12b; }
 body.landing-page[data-sky-state] .hero__subtitle,body.landing-page[data-sky-state] .hero__support { color:#d6e4eb; }
@@ -31,6 +54,7 @@ body[data-sky-state="night-clear"] .sky-stars i,body[data-sky-state="night-cloud
 @keyframes sky-fall {to{transform:translate(-18vw,120vh) rotate(12deg)}}
 @keyframes sky-cloud-drift {from{translate:-3% 0}to{translate:5% 2%}}
 @media(prefers-reduced-motion:reduce){
+ #skyEffects::before,#skyEffects::after{animation:none;transform:none;}
  body[data-sky-state],#skyEffects,.sky-stars,.sky-clouds,.sky-rain{transition:none;}
  .sky-stars i,.sky-clouds i,.sky-rain i{animation:none!important;}
  body[data-sky-state="day-rain"] .sky-rain{display:none;}

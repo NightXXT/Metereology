@@ -70,3 +70,10 @@ Em navegadores com transições nativas entre documentos, o efeito conecta as du
 Arquivos novos: `page-transitions.css` e `page-transitions.js`, referenciados no cabeçalho das duas páginas. Para atualizar, publique o pacote completo.
 
 Validação desta versão: sintaxe JavaScript, referências locais e lógica de fallback, histórico restaurado e movimento reduzido verificadas. A revisão visual no navegador está pendente: o executável do navegador não estava disponível no ambiente.
+
+
+### Gradiente animado — versão 7
+
+Duas camadas de luz suave percorrem o fundo em ciclos de 26 e 34 segundos na página inicial e na previsão. As cores acompanham o céu dinâmico: azuis de dia, pêssego suave ao entardecer e tons discretos à noite ou sob nuvens. Na noite chuvosa, as camadas ficam desativadas para preservar o fundo preto. A animação pausa com a aba oculta e fica estática quando há preferência por movimento reduzido. O efeito usa CSS, sem imagens ou novas dependências.
+
+Referências locais e sintaxe JavaScript verificadas; revisão visual em navegador permanece pendente.
