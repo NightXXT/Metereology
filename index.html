@@ -533,10 +533,11 @@
         '}',
         '',
         'void main(){',
-        '  vNormal = normal;',
+        '  vec3 sn = normalize(position);',
+        '  vNormal = normalize(normalMatrix * sn);',
         '  float n = snoise(position * 0.9 + uTime * 0.12);',
         '  vNoise = n;',
-        '  vec3 displaced = position + normal * n * 0.10;',
+        '  vec3 displaced = position + sn * n * 0.10;',
         '  gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);',
         '}'
       ].join('\n'),

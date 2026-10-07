@@ -1161,8 +1161,11 @@
         const cityTag = city + ' - ' + state;
         const stateTag = '- ' + state + ' (';
 
-        fetch('https://apiprevmet3.inmet.gov.br/avisos/ativos')
-          .then(function (res) { return res.json(); })
+        fetch('/api/avisos')
+          .then(function (res) {
+            if (!res.ok) throw new Error('Avisos indisponíveis');
+            return res.json();
+          })
           .then(function (list) {
             if (requestVersion !== locationVersion) return;
             if (!Array.isArray(list)) throw new Error('Avisos indisponíveis');
@@ -1256,7 +1259,7 @@
         const url =
           'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
           '&longitude=' + lon +
-          '&hourly=temperature_2m,weather_code,is_day&timezone=auto&forecast_days=2';
+          '&hourly=temperature_2m,weather_code,is_day,precipitation_probability,precipitation&timezone=auto&forecast_days=2';
 
         const rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
         const clearCodes = [0, 1];
@@ -1264,6 +1267,20 @@
         const scaleStart = 6, scaleEnd = 24;
 
         function kindOf(code) { return ui.weatherKind(code); }
+
+        // Só mostra gota quando a chuva é relevante: o código do tempo diz
+        // chuva E há chance real (>= 40%) ou volume (>= 0,5 mm). Chuvisco
+        // fraco com pouca chance aparece como nublado, pra não assustar.
+        let hourlyRef = null;
+        function kindAt(i) {
+          const k = kindOf(hourlyRef.weather_code[i]);
+          if (k !== 'rain') return k;
+          const prob = hourlyRef.precipitation_probability ? hourlyRef.precipitation_probability[i] : null;
+          const mm = hourlyRef.precipitation ? hourlyRef.precipitation[i] : null;
+          if (!ui.number(prob) && !ui.number(mm)) return k;
+          if ((ui.number(prob) && prob >= 40) || (ui.number(mm) && mm >= 0.5)) return k;
+          return 'cloudy';
+        }
 
         function miniIconHTML(kind, delay, isDay) {
           const isNight = isDay === 0;
@@ -1309,6 +1326,7 @@
             if (requestVersion !== locationVersion) return;
             const h = data.hourly;
             if (!h || !h.time || !h.weather_code || !h.temperature_2m) throw new Error('Previsão por hora indisponível');
+            hourlyRef = h;
 
             // As 24 primeiras posições são o dia de hoje (timezone=auto já
             // devolve hora local do lugar detectado).
@@ -1329,7 +1347,7 @@
                 const targetIndex = currentHour + i;
                 if (targetIndex >= h.weather_code.length) break;
 
-                const kind = kindOf(h.weather_code[targetIndex]);
+                const kind = kindAt(targetIndex);
                 const temp = h.temperature_2m[targetIndex];
                 
                 let hrStr = (targetIndex % 24) + 'h';
@@ -1354,7 +1372,7 @@
             if (track) {
               track.innerHTML = '';
               let runStart = scaleStart;
-              let runKind = kindOf(codes[scaleStart]);
+              let runKind = kindAt(scaleStart);
 
               function pushSegment(hStart, hEndExclusive, kind) {
                 const left = (hStart - scaleStart) / (scaleEnd - scaleStart) * 100;
@@ -1367,7 +1385,7 @@
               }
 
               for (let hr = scaleStart + 1; hr <= scaleEnd; hr++) {
-                const kind = hr < scaleEnd ? kindOf(codes[hr]) : runKind;
+                const kind = hr < scaleEnd ? kindAt(hr) : runKind;
                 if (kind !== runKind || hr === scaleEnd) {
                   pushSegment(runStart, hr, runKind);
                   runStart = hr;
