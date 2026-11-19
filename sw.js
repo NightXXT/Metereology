@@ -5,13 +5,13 @@
    - CSS/JS/fontes/ícones: usa a cópia e atualiza em segundo plano.
    - Dados do tempo e /api/ nunca são guardados aqui (sempre frescos). */
 // Ao mudar CSS/JS, troque o ?v= no HTML e aqui, e suba este número.
-const CACHE = 'meteorology-v4';
+const CACHE = 'meteorology-v6';
 // As páginas (HTML) não entram aqui: a Vercel redireciona clima.html -> /clima
 // (cleanUrls) e uma resposta redirecionada não pode ser usada como página.
 // Elas são guardadas na primeira visita com internet.
 const PRECACHE = [
   'manifest.json',
-  'home.css?v=6', 'home.js?v=3', 'wx-icons.css?v=1', 'wx-icons.js?v=1', 'clima.css?v=1', 'page-transitions.css?v=6', 'page-transitions.js?v=6',
+  'home.css?v=7', 'home.js?v=3', 'wx-icons.css?v=2', 'wx-icons.js?v=1', 'clima.css?v=2', 'page-transitions.css?v=6', 'page-transitions.js?v=6',
   'fonts/inter-latin.woff2', 'fonts/space-grotesk-latin.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'weather-base.css', 'design.css?v=5', 'sky-theme.css?v=7', 'sky-theme.js?v=7',

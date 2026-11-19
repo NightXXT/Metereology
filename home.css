@@ -52,15 +52,17 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------------- Fundo ---------------- */
 .sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* Desempenho: o gradiente é uma camada grande que só desliza (transform),
+   e as auroras já são degradês suaves (sem filtro de desfoque). Assim a
+   placa de vídeo anima tudo sem redesenhar a tela a cada quadro. */
 .sky__gradient {
-  position: absolute; inset: -20%;
+  position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
   background: linear-gradient(140deg, var(--g1) 0%, var(--g2) 35%, var(--g3) 65%, var(--g4) 100%);
-  background-size: 200% 200%;
+  will-change: transform;
   animation: bgFlow 24s ease-in-out infinite alternate;
-  transition: background 2s ease;
 }
-@keyframes bgFlow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
-.sky__aurora { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .9; will-change: transform; }
+@keyframes bgFlow { from { transform: translate3d(12%, 10%, 0); } to { transform: translate3d(-12%, -10%, 0); } }
+.sky__aurora { position: absolute; border-radius: 50%; opacity: .9; will-change: transform; }
 .sky__aurora--a { width: 70vmax; height: 50vmax; top: -22vmax; left: -20vmax; background: radial-gradient(closest-side, var(--a1), transparent); animation: drift1 22s ease-in-out infinite alternate; }
 .sky__aurora--b { width: 60vmax; height: 50vmax; top: 10vmax; right: -25vmax; background: radial-gradient(closest-side, var(--a2), transparent); animation: drift2 28s ease-in-out infinite alternate; }
 .sky__aurora--c { width: 70vmax; height: 50vmax; bottom: -30vmax; left: 0; background: radial-gradient(closest-side, var(--a3), transparent); animation: drift1 34s ease-in-out infinite alternate-reverse; }
@@ -77,12 +79,13 @@ body[data-wx="rain"] .sky__rain, body[data-wx="storm"] .sky__rain { opacity: 1; 
 .sky__rain i { position: absolute; top: -10%; width: 1.5px; height: var(--h); background: linear-gradient(transparent, rgba(190, 220, 255, .55)); transform: rotate(12deg); animation: fall var(--t) linear infinite; animation-delay: var(--d); }
 @keyframes fall { to { transform: translate3d(-14vw, 120vh, 0) rotate(12deg); } }
 
-.sky__flash { position: absolute; inset: 0; background: rgba(200, 210, 255, .0); }
+.sky__flash { position: absolute; inset: 0; background: rgb(200, 210, 255); opacity: 0; }
 body[data-wx="storm"] .sky__flash { animation: flash 9s infinite; }
-@keyframes flash { 0%, 92%, 100% { background: rgba(200,210,255,0); } 93% { background: rgba(200,210,255,.18); } 94% { background: rgba(200,210,255,0); } 95.5% { background: rgba(200,210,255,.12); } 97% { background: rgba(200,210,255,0); } }
+@keyframes flash { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .18; } 94% { opacity: 0; } 95.5% { opacity: .12; } 97% { opacity: 0; } }
 
+/* Granulado: sem mistura de cores com a tela (mix-blend-mode é caro) */
 .sky__grain {
-  position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay;
+  position: absolute; inset: 0; opacity: .035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -393,6 +396,24 @@ h1 { font-size: clamp(2.6rem, 11vw, 4.6rem); line-height: 1.02; font-weight: 700
   .nav__cta { padding: 9px 12px; font-size: .8125rem; }
   .live { padding: 20px; }
   .hours { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; scroll-padding-inline: 20px; }
+}
+
+/* ---------------- Desempenho no celular ----------------
+   O desfoque de vidro (backdrop-filter) por cima de um fundo que se mexe
+   obriga o celular a refazer o desfoque a cada quadro. No celular o vidro
+   fica translúcido sem desfoque e os brilhos param de pulsar. */
+@media (max-width: 900px), (hover: none) {
+  .glass, .nav, .chip, .trust li, .foot, .search input {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .glass { background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 60%); }
+  .nav { background: rgba(14, 12, 44, .78); }
+  .chip, .trust li { background: rgba(255,255,255,.1); }
+  .foot { background: rgba(14, 12, 44, .6); }
+  .alert { animation: none; }
+  .btn--primary { animation: none; }
+  .brand__mark { animation: none; }
+  .temp { filter: none; }
 }
 
 /* ---------------- Movimento reduzido ---------------- */

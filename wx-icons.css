@@ -1,26 +1,41 @@
-/* Ícones animados do tempo — página inicial e clima (ver wx-icons.js) */
+/* Ícones animados do tempo — página inicial e clima (ver wx-icons.js)
+   Desempenho: os brilhos são fixos e só transform/opacity se mexem (animar
+   "filter" redesenha o ícone a cada quadro). */
 .wx { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
 .wx--hero { width: clamp(112px, 34vw, 150px); height: clamp(112px, 34vw, 150px); }
 .wx--mini { width: 54px; height: 54px; }
 .wx--hour { width: 34px; height: 34px; }
 .wx svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.wx .sun { transform-origin: 50% 50%; animation: wx-sunGlow 3.2s ease-in-out infinite; }
+.wx .sun { transform-origin: 50% 50%; filter: drop-shadow(0 0 10px rgba(255,207,90,.8)); animation: wx-sunPulse 3.2s ease-in-out infinite; }
 .wx .sun-rays { transform-origin: 50% 50%; animation: wx-rays 3.2s ease-in-out infinite; }
-@keyframes wx-sunGlow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(255,207,90,.55)); } 50% { filter: drop-shadow(0 0 18px rgba(255,207,90,1)); } }
+@keyframes wx-sunPulse { 0%, 100% { transform: scale(.97); } 50% { transform: scale(1.04); } }
 @keyframes wx-rays { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
-.wx .moon { animation: wx-moonGlow 4s ease-in-out infinite; }
-@keyframes wx-moonGlow { 0%, 100% { filter: drop-shadow(0 0 5px rgba(200,210,255,.5)); } 50% { filter: drop-shadow(0 0 14px rgba(200,210,255,.95)); } }
+.wx .moon { filter: drop-shadow(0 0 9px rgba(200,210,255,.8)); animation: wx-moonGlow 4s ease-in-out infinite; }
+@keyframes wx-moonGlow { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
 .wx .cloud { animation: wx-floatX 6s ease-in-out infinite; }
 .wx .cloud--back { animation-duration: 8s; animation-direction: alternate-reverse; opacity: .75; }
 @keyframes wx-floatX { 0%, 100% { transform: translateX(-3%); } 50% { transform: translateX(3%); } }
 .wx .drop { animation: wx-drop 1.1s cubic-bezier(.5,0,1,1) infinite; animation-delay: var(--d, 0s); opacity: 0; }
 @keyframes wx-drop { 0% { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(18px); opacity: 0; } }
-.wx .bolt { animation: wx-bolt 2.6s infinite; }
-@keyframes wx-bolt { 0%, 70%, 100% { opacity: .55; } 72%, 76% { opacity: 1; filter: drop-shadow(0 0 12px #ffe27a); } 74% { opacity: .6; } }
+.wx .bolt { filter: drop-shadow(0 0 8px #ffe27a); animation: wx-bolt 2.6s infinite; }
+@keyframes wx-bolt { 0%, 70%, 100% { opacity: .55; } 72%, 76% { opacity: 1; } 74% { opacity: .6; } }
 .wx .fogline { animation: wx-fog 4s ease-in-out infinite; animation-delay: var(--d, 0s); }
 @keyframes wx-fog { 0%, 100% { transform: translateX(-6%); opacity: .5; } 50% { transform: translateX(6%); opacity: 1; } }
 .wx .flake { animation: wx-flake 2.4s linear infinite; animation-delay: var(--d, 0s); opacity: 0; }
 @keyframes wx-flake { 0% { transform: translateY(-4px) rotate(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(18px) rotate(90deg); opacity: 0; } }
 
+/* Ícones parados: gotas e flocos aparecem inteiros */
+.wx--still *, .wx--still .drop, .wx--still .flake { animation: none !important; }
+.wx--still .drop, .wx--still .flake { opacity: 1; }
+
+/* Celular: animação dentro de SVG é redesenhada a cada quadro. Ficam
+   animados só o ícone grande e o da hora "Agora"; os das outras horas e
+   dos 15 dias ficam parados (inteiros, só sem movimento). */
+@media (max-width: 900px), (hover: none) {
+  .hour:not(.is-now) .wx *, .hour-pill:not(.is-current) .wx *, .day-icon.wx * { animation: none !important; }
+  .hour:not(.is-now) .wx .drop, .hour-pill:not(.is-current) .wx .drop, .day-icon.wx .drop,
+  .hour:not(.is-now) .wx .flake, .hour-pill:not(.is-current) .wx .flake, .day-icon.wx .flake { opacity: 1; }
+  .wx--hour .sun, .day-icon.wx .sun { filter: none; }
+}
 
 @media (prefers-reduced-motion: reduce) { .wx * { animation: none !important; } .wx .drop, .wx .flake { opacity: 1; } }

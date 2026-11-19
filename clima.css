@@ -39,17 +39,23 @@ body.weather-page[data-sky-state="night-cloudy"] { --g1:#0d0b2c; --g2:#262063; -
 body.weather-page[data-sky-state="night-rain"] { --g1:#070a1c; --g2:#141a3f; --g3:#1c2850; --g4:#060b18; --sky-glow:rgba(110,120,220,.3); --sky-flow-accent:rgba(69,180,224,.2); }
 
 /* Gradiente animado atrás de tudo (antes das estrelas/chuva do sky-theme) */
+/* Desempenho: o gradiente é uma camada grande que só desliza (transform),
+   assim a placa de vídeo anima sozinha sem redesenhar a tela a cada quadro. */
 body.weather-page::before {
   display: block !important;
   content: "";
-  position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+  position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; z-index: 0; pointer-events: none;
   background: linear-gradient(140deg, var(--g1) 0%, var(--g2) 35%, var(--g3) 65%, var(--g4) 100%);
-  background-size: 200% 200%;
+  /* weather-base.css põe blur(100px), opacity .25 e bordas redondas em body::before */
+  filter: none; opacity: 1; border-radius: 0;
+  will-change: transform;
   animation: clima-bg 24s ease-in-out infinite alternate;
 }
-@keyframes clima-bg { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes clima-bg { from { transform: translate3d(12%, 10%, 0); } to { transform: translate3d(-12%, -10%, 0); } }
 body.weather-page #skyEffects { z-index: 0; background: radial-gradient(ellipse at 20% 0%, var(--sky-glow), transparent 60%); }
-body.weather-page #skyEffects::before, body.weather-page #skyEffects::after { opacity: .9; filter: blur(30px); }
+/* Os brilhos já são degradês suaves: sem filtro de desfoque por cima */
+body.weather-page #skyEffects::before, body.weather-page #skyEffects::after { opacity: .9; filter: none; will-change: transform; }
+body.weather-page .sky-clouds i { will-change: translate; }
 body.weather-page[data-sky-state="night-rain"] #skyEffects::before,
 body.weather-page[data-sky-state="night-rain"] #skyEffects::after { display: block; opacity: .5; }
 /* Chuva à noite também mostra gotas (antes ficava tudo preto) */
@@ -284,6 +290,39 @@ body.weather-page .dashboard-footer p b { background: linear-gradient(90deg, var
   body.weather-page .stat-value { font-size: 1.0625rem; }
   body.weather-page .daily-columns, body.weather-page .day-row { grid-template-columns: minmax(48px, .9fr) 32px 44px minmax(100px, 1.4fr); gap: 10px; }
   body.weather-page .dashboard-footer { flex-direction: column; text-align: center; gap: 4px; }
+}
+
+/* ---------------- Desempenho no celular ----------------
+   O desfoque de vidro (backdrop-filter) por cima de um fundo que se mexe
+   obriga o celular a refazer o desfoque de cada cartão a cada quadro.
+   No celular o vidro fica translúcido sem desfoque (o fundo é um degradê
+   suave, então quase não muda o visual) e os brilhos não pulsam. */
+@media (max-width: 900px), (hover: none) {
+  body.weather-page .site-nav,
+  body.weather-page .card,
+  body.weather-page[data-sky-state] .card,
+  body.weather-page .forecast-tip,
+  body.weather-page .search-field,
+  body.weather-page .alert-badge,
+  body.weather-page .dashboard-footer {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  body.weather-page .site-nav { background: rgba(14, 12, 44, .78); }
+  body.weather-page .card,
+  body.weather-page[data-sky-state] .card { background: linear-gradient(155deg, rgba(255,255,255,.15), rgba(255,255,255,.06) 60%); }
+  body.weather-page .card-main {
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgba(139,123,255,.26), transparent 60%),
+      linear-gradient(155deg, rgba(255,255,255,.15), rgba(255,255,255,.06) 60%);
+  }
+  body.weather-page .forecast-tip { background: rgba(20, 18, 56, .55); }
+  body.weather-page .search-field { background: rgba(5, 6, 25, .45); }
+  body.weather-page .dashboard-footer { background: rgba(14, 12, 44, .6); }
+  /* Brilho do aviso: fixo, sem pulsar a sombra */
+  body.weather-page .forecast-tip.severe, body.weather-page .forecast-tip.inmet { animation: none; }
+  /* Nuvens do fundo: já são degradês, sem desfoque extra */
+  body.weather-page .sky-clouds i { filter: none; }
+  body.weather-page .temp { filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
