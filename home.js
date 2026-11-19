@@ -107,8 +107,8 @@
     if (!quiet) setState('loading');
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
       '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,precipitation' +
-      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
-      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day,uv_index' +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max' +
       '&timezone=auto&forecast_days=2';
     return fetch(url)
       .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
@@ -240,6 +240,9 @@
       paintIcon(el.querySelector('.wx'), k, h.is_day[j] === 1);
       box.appendChild(el);
     }
+
+    // Resumo do dia numa frase + UV (resumo.js), com os mesmos dados
+    if (window.Resumo) window.Resumo.render($('resumoBox'), window.Resumo.build(data));
 
     // "Ver previsão completa" abre o painel já na mesma cidade
     $('fullBtn').href = loc.src === 'gps' ? 'clima.html?gps=1' : 'clima.html?cidade=' + encodeURIComponent(loc.query || loc.name);

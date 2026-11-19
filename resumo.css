@@ -1,0 +1,59 @@
+/* Resumo do dia + UV (resumo.js) — página inicial e clima.
+   Sem backdrop-filter: fica leve no celular. */
+.resumo-box { margin-top: 16px; display: grid; gap: 10px; }
+.resumo-box[hidden] { display: none; }
+
+.resumo__frase {
+  margin: 0; padding: 14px 16px; border-radius: 18px;
+  font-size: 1rem; line-height: 1.45; color: #f4f6ff;
+  background: linear-gradient(135deg, rgba(69,232,224,.16), rgba(139,123,255,.16));
+  border: 1px solid rgba(69,232,224,.32);
+}
+.resumo__tag {
+  display: inline-block; margin-right: 8px; padding: 2px 9px; border-radius: 999px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .02em; vertical-align: 1px;
+  color: #07101f; background: linear-gradient(120deg, #45e8e0, #8fd9ff);
+}
+
+.resumo__dicas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.resumo__dicas li {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 999px;
+  font-size: .8125rem; font-weight: 500; color: #e8ecff;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+}
+.resumo__dicas svg { width: 16px; height: 16px; color: #8fd9ff; flex-shrink: 0; }
+
+.uv {
+  --uv: #facc15;
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px; border-radius: 18px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+}
+.uv__badge {
+  width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px;
+  display: grid; place-items: center; align-content: center; gap: 0;
+  color: #120c00; background: var(--uv);
+  box-shadow: 0 0 22px -8px var(--uv);
+}
+.uv__badge span { font-size: .6875rem; font-weight: 700; letter-spacing: .06em; line-height: 1; }
+.uv__badge b { font-family: "Space Grotesk", "Fallback Grotesk", sans-serif; font-size: 1.4rem; line-height: 1.05; }
+.uv__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.uv__info b { font-size: .9375rem; color: #fff; }
+.uv__info span { font-size: .8125rem; line-height: 1.4; color: #cdd4f3; }
+.uv__scale {
+  position: relative; height: 6px; margin-top: 8px; border-radius: 6px;
+  background: linear-gradient(90deg, #4ade80 0 25%, #facc15 25% 50%, #fb923c 50% 66%, #f87171 66% 91%, #c084fc 91%);
+  opacity: .85;
+}
+.uv__scale i {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  transform: translateY(-50%); background: #fff; border: 3px solid var(--uv);
+  box-shadow: 0 0 10px var(--uv);
+}
+
+/* No clima fica entre a temperatura e os blocos de umidade/vento/chuva */
+.card-main .resumo-box { margin: 0 0 16px; }
+
+/* No clima, some durante a prévia de outro dia */
+.card-main[data-view="forecast"] .resumo-box { display: none; }
