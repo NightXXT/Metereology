@@ -266,6 +266,7 @@
 
   </main>
   <script src="interface.js"></script>
+  <script src="avisos.js?v=1"></script>
   <script src="wx-icons.js?v=1"></script>
   <script src="resumo.js?v=1"></script>
 
@@ -1191,11 +1192,7 @@
         const cityTag = city + ' - ' + state;
         const stateTag = '- ' + state + ' (';
 
-        fetch('/api/avisos')
-          .then(function (res) {
-            if (!res.ok) throw new Error('Avisos indisponíveis');
-            return res.json();
-          })
+        buscarAvisos()
           .then(function (list) {
             if (requestVersion !== locationVersion) return;
             if (!Array.isArray(list)) throw new Error('Avisos indisponíveis');

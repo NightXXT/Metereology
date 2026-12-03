@@ -172,8 +172,7 @@
     const city = loc.city || loc.query || '';
     const uf = loc.uf || (String(loc.name).match(/ - ([A-Z]{2})$/) || [])[1] || '';
     if (!city || !uf) { box.hidden = true; return; }
-    fetch('/api/avisos?cidade=' + encodeURIComponent(city) + '&uf=' + encodeURIComponent(uf))
-      .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
+    buscarAvisos(city, uf)
       .then((list) => {
         if (myId !== requestId) return;
         if (!Array.isArray(list) || !list.length) { box.hidden = true; return; }
